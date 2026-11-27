@@ -18,7 +18,7 @@ Tienda de pijamas, buzos y remates en Bogotá (San Victorino). Next.js 16 (App R
 - Deportivo premium: blanco/negro + un solo acento volt `#d8ff3e`.
 - Acento legible sobre claro: `text-clay-dark` = `#4f6b00`.
 - Display grotesk 900 en mayúsculas; radios pequeños; chips deportivos.
-- Liquid glass visible: rejilla de fondo, manchas volt/negras, doble borde y specular highlight.
+- Liquid glass visible: fondo atmosférico con manchas volt/negras difusas y una trama de puntos que se desvanece hacia los bordes (nada de cuadrícula rígida); paneles translúcidos con doble borde, specular highlight en la esquina superior, blur alto y halo volt. Mantener el contraste del texto y respetar `prefers-reduced-transparency`.
 - Prohibido volver a borgoña, oliva, crema, arena o stone/amber como base.
 - Los estilos personalizados viven en `@layer components` para no pisar los `hover:` de Tailwind.
 
