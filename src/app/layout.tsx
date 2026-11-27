@@ -71,7 +71,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
 
   return (
     <html lang="es-CO">
-      <body className="flex min-h-screen flex-col">
+      {/* ColorZilla (y extensiones similares) inyectan atributos en <body> antes de la hidratación. */}
+      <body className="flex min-h-screen flex-col" suppressHydrationWarning>
         <a
           href="#contenido"
           className="sr-only fixed left-4 top-4 z-[100] rounded-md bg-volt px-4 py-3 font-semibold text-ink focus:not-sr-only"
