@@ -214,13 +214,15 @@ export default async function HomePage() {
               href={`/tienda?categoria=${c.slug}`}
               className="group relative block aspect-[4/5] overflow-hidden rounded-xl bg-surface-muted shadow-md transition duration-300 hover:-translate-y-1 focus-visible:outline-burgundy focus-visible:-outline-offset-4 focus-visible:ring-2 focus-visible:ring-ink"
             >
-              <Image
-                src={c.image}
-                alt={`${c.name} en Bogotá · EDNA ATELIER`}
-                fill
-                sizes="(max-width: 640px) 94vw, 32vw"
-                className="object-cover transition duration-500 group-hover:scale-105"
-              />
+              {c.image && (
+                <Image
+                  src={c.image}
+                  alt={`${c.name} en Bogotá · EDNA ATELIER`}
+                  fill
+                  sizes="(max-width: 640px) 94vw, 32vw"
+                  className="object-cover transition duration-500 group-hover:scale-105"
+                />
+              )}
               <div className="glass-dark absolute inset-x-3 bottom-3 rounded-lg p-4 text-white sm:p-5">
                 <h3 className="font-display text-2xl font-bold sm:text-3xl">{c.name}</h3>
                 <p className="mt-1 text-sm text-white/90">{c.description}</p>

@@ -63,7 +63,7 @@ export function AddToCart({ product }: Props) {
     (product.variants ?? []).map((v) => [v.size, v.stock]),
   );
   const getSizeStock = (targetSize: string) =>
-    variantMap.has(targetSize) ? (variantMap.get(targetSize) ?? 0) : product.stock;
+    variantMap.size > 0 ? (variantMap.get(targetSize) ?? 0) : product.stock;
 
   const totalVariantStock =
     variantMap.size > 0
@@ -96,7 +96,8 @@ export function AddToCart({ product }: Props) {
       slug: product.slug,
       name: product.name,
       image: product.image,
-      price: unitEffectivePrice,
+      // Guarda el precio de lista: el descuento mayorista se aplica una sola vez al cotizar.
+      price: product.price,
       size,
       color,
       quantity: Math.min(qty, selectedSizeStock),

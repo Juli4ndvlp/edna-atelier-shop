@@ -185,8 +185,11 @@ export async function isAdmin(): Promise<boolean> {
         )
         .limit(1);
       if (revoked) return false;
-    } catch {
-      // Si la tabla de rate limit aún no existe en entorno local, conserva validación HMAC + pwv.
+    } catch (err) {
+      // Sin la tabla (42P01) la revocación no está disponible; en producción
+      // cualquier otro fallo debe cerrar la sesión en lugar de dejarla pasar.
+      if (!isProd) return true;
+      if ((err as { code?: string })?.code !== "42P01") return false;
     }
   }
   return true;

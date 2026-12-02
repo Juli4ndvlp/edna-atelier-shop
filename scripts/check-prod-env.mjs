@@ -61,14 +61,15 @@ try {
 }
 check("NEXT_PUBLIC_SITE_URL", siteOk, "Debe ser una URL https:// canónica válida");
 
-const waDigits = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.trim() ?? "").replace(/\D/g, "");
+const rawWaDigits = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.trim() ?? "").replace(/\D/g, "");
+// La app antepone 57 a un celular colombiano de 10 dígitos; el validador debe hacer lo mismo.
+const waDigits = /^3\d{9}$/.test(rawWaDigits) ? `57${rawWaDigits}` : rawWaDigits;
 check(
   "NEXT_PUBLIC_WHATSAPP_NUMBER",
   waDigits.length >= 11 &&
     waDigits.length <= 15 &&
-    waDigits !== "573000000000" &&
-    !(waDigits.length === 10 && waDigits.startsWith("3")),
-  "Debe incluir prefijo de país (p. ej. 573XXXXXXXXX, 11-15 dígitos, nunca 573000000000)",
+    waDigits !== "573000000000",
+  "Debe incluir prefijo de país (p. ej. 573XXXXXXXXX o 3XXXXXXXXX, 11-15 dígitos, nunca 573000000000)",
 );
 
 let failed = 0;

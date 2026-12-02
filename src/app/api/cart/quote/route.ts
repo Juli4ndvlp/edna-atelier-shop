@@ -20,7 +20,7 @@ const quoteSchema = z.object({
       }),
     )
     .min(1)
-    .max(40),
+    .max(40, "El carrito tiene demasiadas líneas. Sepáralo en dos pedidos."),
 });
 
 export async function POST(request: Request) {
@@ -157,6 +157,13 @@ export async function POST(request: Request) {
 
   const linePriceByIdx = new Map(validLines.map(({ idx }, qIdx) => [idx, quote.lines[qIdx]]));
 
+  // Dos líneas del mismo producto y talla (por color) comparten el stock de esa talla.
+  const qtyBySize = new Map<string, number>();
+  for (const item of reqItems) {
+    const key = `${item.productId}::${item.size}`;
+    qtyBySize.set(key, (qtyBySize.get(key) ?? 0) + item.quantity);
+  }
+
   const itemsOut = reqItems.map((item, idx) => {
     const product = byId.get(item.productId);
     if (!product) {
@@ -172,15 +179,16 @@ export async function POST(request: Request) {
     }
     const validSize = product.sizes.includes(item.size);
     const sizeStock = validSize
-      ? Math.min(product.stock, product.variants.get(item.size) ?? product.stock)
+      ? Math.min(product.stock, product.variants.get(item.size) ?? 0)
       : 0;
     const quoted = linePriceByIdx.get(idx);
-    const available = validSize && sizeStock >= item.quantity;
+    const requestedForSize = qtyBySize.get(`${item.productId}::${item.size}`) ?? item.quantity;
+    const available = validSize && sizeStock >= requestedForSize;
     const issue = !validSize
       ? `Talla ${item.size} no disponible para ${product.name}`
       : sizeStock === 0
         ? `${product.name} agotado en talla ${item.size}`
-        : sizeStock < item.quantity
+        : sizeStock < requestedForSize
           ? `Solo quedan ${sizeStock} en talla ${item.size}`
           : undefined;
 

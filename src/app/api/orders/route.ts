@@ -37,7 +37,7 @@ const orderSchema = z.object({
       }),
     )
     .min(1, "El carrito está vacío")
-    .max(20),
+    .max(40, "El carrito tiene demasiadas líneas. Sepáralo en dos pedidos."),
 });
 
 class OrderError extends Error {

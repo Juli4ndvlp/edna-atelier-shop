@@ -75,6 +75,15 @@ export async function GET(request: Request) {
         });
       }
 
+      // Mismo orden de locks que POST /api/orders: productos antes que variantes.
+      const sortedUpdates = [...unitsByProduct.entries()].sort((a, b) => a[0] - b[0]);
+      for (const [productId, quantity] of sortedUpdates) {
+        await tx
+          .update(products)
+          .set({ stock: sql`${products.stock} + ${quantity}` })
+          .where(eq(products.id, productId));
+      }
+
       const sortedVariantUpdates = [...unitsByVariant.values()].sort(
         (a, b) => a.productId - b.productId || a.size.localeCompare(b.size),
       );
@@ -88,14 +97,6 @@ export async function GET(request: Request) {
               eq(productVariants.size, variantUpdate.size),
             ),
           );
-      }
-
-      const sortedUpdates = [...unitsByProduct.entries()].sort((a, b) => a[0] - b[0]);
-      for (const [productId, quantity] of sortedUpdates) {
-        await tx
-          .update(products)
-          .set({ stock: sql`${products.stock} + ${quantity}` })
-          .where(eq(products.id, productId));
       }
 
       await tx
