@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* El preview de Astro está aislado: no debe aportar utilidades (ni volt) al CSS de producción. */
+@source not "../../apps";
+
 @theme {
   --color-white: #ffffff;
   --color-black: #090a0a;
