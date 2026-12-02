@@ -1,5 +1,6 @@
 import { drizzle, type NodePgDatabase } from "drizzle-orm/node-postgres";
 import { Pool } from "pg";
+import { normalizeDatabaseUrl } from "@/lib/db-connection-string";
 
 const databaseUrl = process.env.DATABASE_URL?.trim();
 
@@ -20,7 +21,7 @@ function initDb(): NodePgDatabase | null {
   const pool =
     globalForDb.__arenaNextJsPostgresqlPool ??
     new Pool({
-      connectionString: databaseUrl,
+      connectionString: normalizeDatabaseUrl(databaseUrl),
       connectionTimeoutMillis: 4000,
       max: 5,
     });
