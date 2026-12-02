@@ -25,18 +25,19 @@ export default async function LoginPage({
   if (await isAdmin()) redirect("/admin");
   const { error } = await searchParams;
   const configured = isAdminConfigured();
-  const errorMessage = error ? ERROR_MESSAGES[error] : undefined;
+  const errorMessage =
+    error && Object.hasOwn(ERROR_MESSAGES, error) ? ERROR_MESSAGES[error] : undefined;
 
   return (
     <div className="grid min-h-screen place-items-center px-4">
       <form action={loginAction} className="glass-surface w-full max-w-sm rounded-xl p-8">
         <p className="font-display text-3xl font-bold">
-          EDNA <span className="text-clay-dark">ATELIER</span>
+          EDNA <span className="text-olive">ATELIER</span>
         </p>
         <h1 className="font-display mt-4 text-xl font-bold">Acceso al panel del taller</h1>
         <p className="mt-1 text-sm text-ink/75">Panel privado del taller</p>
         {!configured && (
-          <p className="mt-4 rounded-lg border border-ink bg-volt/35 p-3 text-sm text-ink">
+          <p className="mt-4 rounded-lg border border-ink bg-burgundy/35 p-3 text-sm text-ink">
             Define <code>ADMIN_PASSWORD</code> (16+ caracteres) y{" "}
             <code>ADMIN_SESSION_SECRET</code> (32+ caracteres independientes) para habilitar el
             acceso en producción.
@@ -47,7 +48,7 @@ export default async function LoginPage({
           <input name="password" type="password" required className="input" />
         </label>
         {errorMessage && (
-          <p role="alert" className="mt-3 text-sm font-semibold text-clay-dark">
+          <p role="alert" className="mt-3 text-sm font-semibold text-olive">
             {errorMessage}
           </p>
         )}

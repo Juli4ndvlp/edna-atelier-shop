@@ -21,7 +21,7 @@ export default function PrivacyPage() {
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
       <article className="glass-surface space-y-6 rounded-xl p-6 sm:p-10">
         <header>
-          <p className="text-xs font-semibold uppercase tracking-widest text-clay-dark">
+          <p className="text-xs font-semibold uppercase tracking-widest text-olive">
             Información Legal · Colombia
           </p>
           <h1 className="font-display mt-2 text-3xl font-bold text-ink sm:text-4xl">
@@ -69,7 +69,7 @@ export default function PrivacyPage() {
                 href="https://policies.google.com/privacy?hl=es"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="font-semibold underline underline-offset-4 hover:text-clay-dark"
+                className="font-semibold underline underline-offset-4 hover:text-olive"
               >
                 Política de Privacidad
               </a>
@@ -87,10 +87,10 @@ export default function PrivacyPage() {
         </section>
 
         <footer className="flex flex-wrap gap-3 border-t border-ink/10 pt-5 text-sm">
-          <Link href="/terminos" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4 hover:text-clay-dark">
+          <Link href="/terminos" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4 hover:text-olive">
             Ver Términos y Condiciones
           </Link>
-          <Link href="/cookies" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4 hover:text-clay-dark">
+          <Link href="/cookies" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4 hover:text-olive">
             Ver Política de Cookies
           </Link>
         </footer>

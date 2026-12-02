@@ -1,7 +1,7 @@
 ---
 description: Verificador de release de Cobijo. Ejecuta build, lint, typecheck y smoke tests, y reporta evidencia sin editar código.
 mode: subagent
-color: "#d8ff3e"
+color: "#712b3b"
 permissions:
   - action: "*"
     resource: "*"

@@ -7,6 +7,7 @@ import {
   serial,
   text,
   timestamp,
+  uniqueIndex,
 } from "drizzle-orm/pg-core";
 
 export type ColorOption = { name: string; hex: string };
@@ -43,6 +44,22 @@ export const products = pgTable(
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (t) => [index("products_category_idx").on(t.categoryId)],
+);
+
+export const productVariants = pgTable(
+  "product_variants",
+  {
+    id: serial("id").primaryKey(),
+    productId: integer("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    size: text("size").notNull(),
+    stock: integer("stock").notNull().default(0),
+  },
+  (t) => [
+    uniqueIndex("product_variants_product_size_uidx").on(t.productId, t.size),
+    index("product_variants_product_idx").on(t.productId),
+  ],
 );
 
 export const orders = pgTable(

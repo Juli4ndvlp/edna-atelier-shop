@@ -128,7 +128,7 @@ export const seedProducts: {
     isNew: true,
   },
   {
-    slug: "pijama-botanica-lavanda",
+    slug: "pijama-camisera-lavanda",
     name: "Pijama Camisera Lavanda",
     description:
       "Pijama manga larga en algodón suave con estampado botánico lavanda, cuello nerú y botonadura frontal confeccionada en nuestro taller.",
@@ -172,7 +172,7 @@ export const seedProducts: {
     stock: 30,
   },
   {
-    slug: "pijama-botanica-verde",
+    slug: "pijama-algodon-botanica-verde",
     name: "Pijama Algodón Botánica Verde",
     description:
       "Conjunto camisero manga larga con estampado de hojas verde salvia, cuello y puños blancos en contraste. Suavidad térmica para clima frío.",
@@ -262,8 +262,8 @@ export const seedProducts: {
   },
   // BUZOS Y HOODIES
   {
-    slug: "buzo-hoodie-verde-bosque",
-    name: "Conjunto Hoodie Verde Bosque",
+    slug: "hoodie-perchado-verde-bosque",
+    name: "Hoodie Perchado Verde Bosque",
     description:
       "Buzo con capota doble y bolsillo canguro en algodón perchado verde bosque acompañado de pantalón oscuro relajado. Abrigo real para Bogotá.",
     details: [
@@ -271,8 +271,8 @@ export const seedProducts: {
       "Puños y pretina en rib acanalado firme",
       "No motea ni pierde cuerpo con los lavados",
     ],
-    price: 94900,
-    compareAtPrice: 124900,
+    price: 119900,
+    compareAtPrice: 139900,
     category: "buzos",
     gender: "hombre",
     images: ["/collections/buzo-hoodie-verde-modelo.webp"],
@@ -283,8 +283,8 @@ export const seedProducts: {
     isNew: true,
   },
   {
-    slug: "sudadera-rosa-mujer",
-    name: "Conjunto Sudadera Rosa Mujer",
+    slug: "sudadera-clasica-rosa",
+    name: "Sudadera Clásica Rosa",
     description:
       "Sudadera completa femenina de hoodie hombro caído y pantalón bota recta en algodón perchado rosa empolvado. Comodidad urbana dentro y fuera de casa.",
     details: [
@@ -292,7 +292,7 @@ export const seedProducts: {
       "Bolsillos laterales funcionales",
       "Disponible al detal y curvas mayoristas en San Victorino",
     ],
-    price: 98900,
+    price: 99900,
     compareAtPrice: 129900,
     category: "buzos",
     gender: "mujer",
@@ -306,8 +306,8 @@ export const seedProducts: {
     featured: true,
   },
   {
-    slug: "sudadera-rosa-hombre",
-    name: "Sudadera Completa Rosa Hombre",
+    slug: "sudadera-cuello-alto-atelier",
+    name: "Sudadera Cuello Alto Atelier",
     description:
       "Conjunto masculino de hoodie ranglán y jogger con costuras decorativas en contraste blanco. Diseño contemporáneo hecho en nuestro taller de Bogotá.",
     details: [
@@ -315,7 +315,7 @@ export const seedProducts: {
       "Pespunte deportivo en mangas ranglán y bolsillo",
       "Jogger con bota elástica de ajuste limpio",
     ],
-    price: 98900,
+    price: 109900,
     category: "buzos",
     gender: "hombre",
     images: [
@@ -328,8 +328,8 @@ export const seedProducts: {
   },
   // CHAQUETAS
   {
-    slug: "chaqueta-negra-urbana",
-    name: "Chaqueta Polar Negra Urbana",
+    slug: "chaqueta-bomber-urbana",
+    name: "Chaqueta Bomber Urbana",
     description:
       "Chaqueta térmica liviana en fleece polar negro carbón con cuello alto, cremallera completa y costuras ergonómicas frontales.",
     details: [
@@ -337,8 +337,8 @@ export const seedProducts: {
       "Cierre frontal resistente y cuello cortavientos",
       "Bolsillos laterales ocultos de fácil acceso",
     ],
-    price: 139900,
-    compareAtPrice: 179900,
+    price: 169900,
+    compareAtPrice: 199900,
     category: "chaquetas",
     gender: "hombre",
     images: ["/collections/chaqueta-negra-urbana-modelo.webp"],

@@ -1,22 +1,14 @@
 import type { MetadataRoute } from "next";
-import { getCategories, searchProducts, type ProductWithCategory } from "@/lib/catalog";
+import { getCategories, getSitemapProducts } from "@/lib/catalog";
 import { getSiteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const siteUrl = getSiteUrl();
-  const categories = await getCategories();
+  const [categories, products] = await Promise.all([getCategories(), getSitemapProducts()]);
   const staticRouteCount = 6;
   const maxProducts = Math.max(0, 50_000 - staticRouteCount - categories.length);
-  const products: ProductWithCategory[] = [];
-
-  for (let offset = 0; offset < maxProducts; offset += 100) {
-    const limit = Math.min(100, maxProducts - offset);
-    const batch = await searchProducts({ limit, offset });
-    products.push(...batch);
-    if (batch.length < limit) break;
-  }
 
   const staticRoutes: MetadataRoute.Sitemap = [
     { url: `${siteUrl}/`, changeFrequency: "daily", priority: 1.0 },
@@ -33,10 +25,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.8,
   }));
 
-  const productRoutes: MetadataRoute.Sitemap = products.map((p) => ({
+  const productRoutes: MetadataRoute.Sitemap = products.slice(0, maxProducts).map((p) => ({
     url: `${siteUrl}/producto/${p.slug}`,
+    lastModified: p.createdAt,
     changeFrequency: "weekly",
     priority: 0.7,
+    images: p.images.map((img) => (img.startsWith("http") ? img : `${siteUrl}${img}`)),
   }));
 
   return [...staticRoutes, ...categoryRoutes, ...productRoutes];

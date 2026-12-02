@@ -15,9 +15,9 @@ export default function OpenGraphImage() {
           flexDirection: "column",
           justifyContent: "space-between",
           padding: "64px",
-          background: "linear-gradient(135deg, #090a0a 0%, #161717 72%, #d8ff3e 170%)",
+          background: "linear-gradient(135deg, #090a0a 0%, #161717 72%, #712b3b 170%)",
           color: "#ffffff",
-          fontFamily: "Arial Black, sans-serif",
+          fontFamily: "ui-sans-serif, system-ui, sans-serif",
         }}
       >
         <div
@@ -27,8 +27,8 @@ export default function OpenGraphImage() {
             justifyContent: "space-between",
           }}
         >
-          <div style={{ fontSize: 44, fontWeight: 900, display: "flex", textTransform: "uppercase" }}>
-            EDNA <span style={{ color: "#d8ff3e", marginLeft: 12 }}>ATELIER</span>
+          <div style={{ fontSize: 44, fontWeight: 700, display: "flex" }}>
+            EDNA <span style={{ color: "#c6a874", marginLeft: 12 }}>ATELIER</span>
           </div>
           <div
             style={{
@@ -48,15 +48,14 @@ export default function OpenGraphImage() {
           <div
             style={{
               fontSize: 62,
-              fontWeight: 900,
+              fontWeight: 700,
               lineHeight: 1.04,
-              textTransform: "uppercase",
-              letterSpacing: "-0.03em",
+              letterSpacing: "-0.02em",
             }}
           >
             Pijamas, buzos perchados y remates directos de taller.
           </div>
-          <div style={{ fontSize: 28, fontFamily: "sans-serif", color: "#d8ff3e" }}>
+          <div style={{ fontSize: 28, fontFamily: "sans-serif", color: "#c6a874" }}>
             Ventas al detal y por mayor en Bogotá · Pedidos rápidos por WhatsApp
           </div>
         </div>

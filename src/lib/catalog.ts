@@ -3,8 +3,9 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import { and, asc, desc, eq, ilike, inArray, ne, or, sql, type SQL } from "drizzle-orm";
 import { db } from "@/db";
-import { categories, products } from "@/db/schema";
+import { categories, products, productVariants } from "@/db/schema";
 import { normalizeCategorySlug } from "@/lib/catalog-params";
+import { allocateStockBySizes } from "@/lib/variants";
 import type { ColorOption } from "@/db/schema";
 
 export type CategoryItem = {
@@ -13,6 +14,11 @@ export type CategoryItem = {
   name: string;
   description: string;
   image: string;
+};
+
+export type ProductVariantItem = {
+  size: string;
+  stock: number;
 };
 
 export type ProductWithCategory = {
@@ -31,6 +37,7 @@ export type ProductWithCategory = {
   sizes: string[];
   colors: ColorOption[];
   stock: number;
+  variants: ProductVariantItem[];
   featured: boolean;
   isNew: boolean;
 };
@@ -78,6 +85,7 @@ async function getDevFallback() {
       sizes: p.sizes,
       colors: p.colors,
       stock: p.stock,
+      variants: allocateStockBySizes(p.sizes, p.stock),
       featured: p.featured ?? false,
       isNew: p.isNew ?? false,
     };
@@ -119,7 +127,7 @@ export async function ensureSeeded(): Promise<boolean> {
       const cats = await db.select().from(categories);
       const bySlug = new Map(cats.map((c) => [c.slug, c.id]));
 
-      await db
+      const insertedProducts = await db
         .insert(products)
         .values(
           seedProducts.map((p) => ({
@@ -139,7 +147,25 @@ export async function ensureSeeded(): Promise<boolean> {
             isNew: p.isNew ?? false,
           })),
         )
-        .onConflictDoNothing();
+        .onConflictDoNothing()
+        .returning({ id: products.id, sizes: products.sizes, stock: products.stock });
+
+      if (insertedProducts.length > 0) {
+        try {
+          const variantRows = insertedProducts.flatMap((p) =>
+            allocateStockBySizes(p.sizes, p.stock).map((v) => ({
+              productId: p.id,
+              size: v.size,
+              stock: v.stock,
+            })),
+          );
+          if (variantRows.length > 0) {
+            await db.insert(productVariants).values(variantRows).onConflictDoNothing();
+          }
+        } catch (err) {
+          if ((err as { code?: string })?.code !== "42P01") throw err;
+        }
+      }
       seededChecked = true;
     })().catch((err) => {
       seeding = null;
@@ -170,6 +196,50 @@ const productSelect = {
   isNew: products.isNew,
 };
 
+type ProductRowWithoutVariants = Omit<ProductWithCategory, "variants">;
+
+async function attachVariants(rows: ProductRowWithoutVariants[]): Promise<ProductWithCategory[]> {
+  if (rows.length === 0) return [];
+  const database = requireConfiguredDb();
+  const ids = rows.map((row) => row.id);
+  const byProduct = new Map<number, ProductVariantItem[]>();
+
+  try {
+    const variantRows = await database
+      .select({
+        productId: productVariants.productId,
+        size: productVariants.size,
+        stock: productVariants.stock,
+      })
+      .from(productVariants)
+      .where(inArray(productVariants.productId, ids))
+      .orderBy(asc(productVariants.id));
+
+    for (const row of variantRows) {
+      const list = byProduct.get(row.productId) ?? [];
+      list.push({ size: row.size, stock: row.stock });
+      byProduct.set(row.productId, list);
+    }
+  } catch (err) {
+    // Permite transición segura antes de aplicar 0003_product_variants.sql,
+    // sin ocultar otros errores reales de base de datos.
+    if ((err as { code?: string })?.code !== "42P01") throw err;
+  }
+
+  return rows.map((row) => {
+    const dbVariants = byProduct.get(row.id);
+    if (dbVariants && dbVariants.length > 0) {
+      const stockBySize = new Map(dbVariants.map((v) => [v.size, v.stock]));
+      const ordered = row.sizes.map((size) => ({
+        size,
+        stock: stockBySize.get(size) ?? 0,
+      }));
+      return { ...row, variants: ordered };
+    }
+    return { ...row, variants: allocateStockBySizes(row.sizes, row.stock) };
+  });
+}
+
 async function queryCategoriesDb(): Promise<CategoryItem[]> {
   return requireConfiguredDb().select().from(categories).orderBy(asc(categories.id));
 }
@@ -190,16 +260,17 @@ export const getCategories = cache(async (): Promise<CategoryItem[]> => {
 });
 
 async function queryFeaturedDb(limit: number): Promise<ProductWithCategory[]> {
-  return requireConfiguredDb()
+  const rows = await requireConfiguredDb()
     .select(productSelect)
     .from(products)
     .innerJoin(categories, eq(products.categoryId, categories.id))
     .where(eq(products.featured, true))
     .orderBy(desc(products.createdAt), asc(products.id))
     .limit(limit);
+  return attachVariants(rows);
 }
 
-const getCachedFeaturedDb = unstable_cache(queryFeaturedDb, ["catalog-featured-v1"], {
+const getCachedFeaturedDb = unstable_cache(queryFeaturedDb, ["catalog-featured-v2"], {
   revalidate: 300,
   tags: ["catalog", "catalog-products"],
 });
@@ -217,16 +288,17 @@ export const getFeaturedProducts = cache(async (limit = 8): Promise<ProductWithC
 });
 
 async function queryNewDb(limit: number): Promise<ProductWithCategory[]> {
-  return requireConfiguredDb()
+  const rows = await requireConfiguredDb()
     .select(productSelect)
     .from(products)
     .innerJoin(categories, eq(products.categoryId, categories.id))
     .where(eq(products.isNew, true))
     .orderBy(asc(products.id))
     .limit(limit);
+  return attachVariants(rows);
 }
 
-const getCachedNewDb = unstable_cache(queryNewDb, ["catalog-new-v1"], {
+const getCachedNewDb = unstable_cache(queryNewDb, ["catalog-new-v2"], {
   revalidate: 300,
   tags: ["catalog", "catalog-products"],
 });
@@ -304,7 +376,7 @@ async function querySearchDb(
           ? [desc(products.isNew), desc(products.id)]
           : [desc(products.featured), asc(products.id)];
 
-  return requireConfiguredDb()
+  const rows = await requireConfiguredDb()
     .select(productSelect)
     .from(products)
     .innerJoin(categories, eq(products.categoryId, categories.id))
@@ -312,9 +384,10 @@ async function querySearchDb(
     .orderBy(...order)
     .limit(limit)
     .offset(offset);
+  return attachVariants(rows);
 }
 
-const getCachedSearchDb = unstable_cache(querySearchDb, ["catalog-search-v1"], {
+const getCachedSearchDb = unstable_cache(querySearchDb, ["catalog-search-v2"], {
   revalidate: 300,
   tags: ["catalog", "catalog-products"],
 });
@@ -371,10 +444,12 @@ async function queryProductBySlugDb(slug: string): Promise<ProductWithCategory |
     .innerJoin(categories, eq(products.categoryId, categories.id))
     .where(eq(products.slug, slug))
     .limit(1);
-  return row ?? null;
+  if (!row) return null;
+  const [withVariants] = await attachVariants([row]);
+  return withVariants ?? null;
 }
 
-const getCachedProductBySlugDb = unstable_cache(queryProductBySlugDb, ["catalog-product-slug-v1"], {
+const getCachedProductBySlugDb = unstable_cache(queryProductBySlugDb, ["catalog-product-slug-v2"], {
   revalidate: 300,
   tags: ["catalog", "catalog-products"],
 });
@@ -396,16 +471,17 @@ async function queryRelatedDb(
   excludeId: number,
   limit: number,
 ): Promise<ProductWithCategory[]> {
-  return requireConfiguredDb()
+  const rows = await requireConfiguredDb()
     .select(productSelect)
     .from(products)
     .innerJoin(categories, eq(products.categoryId, categories.id))
     .where(and(eq(products.categoryId, categoryId), ne(products.id, excludeId)))
     .orderBy(asc(products.id))
     .limit(limit);
+  return attachVariants(rows);
 }
 
-const getCachedRelatedDb = unstable_cache(queryRelatedDb, ["catalog-related-v1"], {
+const getCachedRelatedDb = unstable_cache(queryRelatedDb, ["catalog-related-v2"], {
   revalidate: 300,
   tags: ["catalog", "catalog-products"],
 });
@@ -425,3 +501,43 @@ export const getRelatedProducts = cache(
     }
   },
 );
+
+export type SitemapProductEntry = {
+  slug: string;
+  images: string[];
+  createdAt: Date;
+};
+
+async function querySitemapProductsDb(): Promise<SitemapProductEntry[]> {
+  return requireConfiguredDb()
+    .select({
+      slug: products.slug,
+      images: products.images,
+      createdAt: products.createdAt,
+    })
+    .from(products)
+    .orderBy(asc(products.id))
+    .limit(50_000);
+}
+
+const getCachedSitemapProductsDb = unstable_cache(querySitemapProductsDb, ["catalog-sitemap-v1"], {
+  revalidate: 300,
+  tags: ["catalog", "catalog-products"],
+});
+
+export const getSitemapProducts = cache(async (): Promise<SitemapProductEntry[]> => {
+  try {
+    if (!(await ensureSeeded())) {
+      const now = new Date();
+      return (await getDevFallback()).products.map((p) => ({
+        slug: p.slug,
+        images: p.images,
+        createdAt: now,
+      }));
+    }
+    return await getCachedSitemapProductsDb();
+  } catch (error) {
+    console.error("sitemap products query failed", error);
+    throw error;
+  }
+});

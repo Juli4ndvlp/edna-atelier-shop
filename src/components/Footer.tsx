@@ -7,11 +7,11 @@ export function Footer() {
   const supportWhatsAppUrl = buildSafeWhatsAppUrl(formatSupportWhatsAppMessage());
 
   return (
-    <footer className="mt-20 border-t border-white/15 bg-gradient-to-br from-ink via-ink/80 to-ink text-white">
+    <footer className="mt-20 border-t border-white/15 bg-ink text-white">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-4">
         <div className="md:col-span-2">
           <p className="font-display text-3xl font-bold tracking-tight">
-            EDNA <span className="text-volt">ATELIER</span>
+            EDNA <span className="text-brass">ATELIER</span>
           </p>
           <p className="mt-3 max-w-md text-sm leading-relaxed text-white/85">
             Taller de confección en Bogotá (sector San Victorino). Pijamas, buzos perchados y
@@ -26,22 +26,22 @@ export function Footer() {
           </p>
           <ul className="space-y-1 text-sm text-white/90">
             <li>
-              <Link href="/tienda?categoria=pijamas" className="inline-flex min-h-11 items-center hover:text-volt">
+              <Link href="/tienda?categoria=pijamas" className="inline-flex min-h-11 items-center hover:text-brass">
                 Pijamas en Bogotá
               </Link>
             </li>
             <li>
-              <Link href="/tienda?categoria=buzos" className="inline-flex min-h-11 items-center hover:text-volt">
+              <Link href="/tienda?categoria=buzos" className="inline-flex min-h-11 items-center hover:text-brass">
                 Buzos y Hoodies
               </Link>
             </li>
             <li>
-              <Link href="/tienda?categoria=chaquetas" className="inline-flex min-h-11 items-center hover:text-volt">
+              <Link href="/tienda?categoria=chaquetas" className="inline-flex min-h-11 items-center hover:text-brass">
                 Chaquetas
               </Link>
             </li>
             <li>
-              <Link href="/tienda?ofertas=1" className="inline-flex min-h-11 items-center hover:text-volt">
+              <Link href="/tienda?ofertas=1" className="inline-flex min-h-11 items-center hover:text-brass">
                 Remates San Victorino
               </Link>
             </li>
@@ -59,28 +59,28 @@ export function Footer() {
                   href={supportWhatsAppUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-volt"
+                  className="inline-flex min-h-11 items-center underline underline-offset-4 hover:text-brass"
                 >
                   WhatsApp Ventas y Mayoristas
                 </a>
               ) : (
-                <span className="inline-flex min-h-11 items-center text-volt">
-                  WhatsApp no configurado (NEXT_PUBLIC_WHATSAPP_NUMBER)
+                <span className="inline-flex min-h-11 items-center text-brass">
+                  WhatsApp pendiente de configurar
                 </span>
               )}
             </li>
             <li>
-              <Link href="/privacidad" className="inline-flex min-h-11 items-center hover:text-volt">
+              <Link href="/privacidad" className="inline-flex min-h-11 items-center hover:text-brass">
                 Política de Privacidad
               </Link>
             </li>
             <li>
-              <Link href="/terminos" className="inline-flex min-h-11 items-center hover:text-volt">
+              <Link href="/terminos" className="inline-flex min-h-11 items-center hover:text-brass">
                 Términos y Condiciones
               </Link>
             </li>
             <li>
-              <Link href="/cookies" className="inline-flex min-h-11 items-center hover:text-volt">
+              <Link href="/cookies" className="inline-flex min-h-11 items-center hover:text-brass">
                 Política de Cookies
               </Link>
             </li>
@@ -91,7 +91,7 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-white/15 px-4 py-5 text-center text-xs text-white/80">
+      <div className="border-t border-white/15 px-4 pb-24 pt-5 text-center text-xs text-white/80 md:pb-6">
         © {new Date().getFullYear()} EDNA ATELIER · Taller de confección en Bogotá, Colombia · Sector
         San Victorino · Envíos a todo el país.
       </div>

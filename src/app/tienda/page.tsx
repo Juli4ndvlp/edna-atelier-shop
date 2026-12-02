@@ -1,8 +1,11 @@
 import Link from "next/link";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
+import { JsonLd } from "@/components/JsonLd";
 import { ProductCard } from "@/components/ProductCard";
 import { getCategories, searchProducts } from "@/lib/catalog";
 import { parseShopSearchParams, type ShopSearchInput } from "@/lib/catalog-params";
+import { getSiteUrl } from "@/lib/site";
 
 export const dynamic = "force-dynamic";
 
@@ -28,7 +31,7 @@ export async function generateMetadata({
         : "Remates de Pijamas y Buzos en San Victorino"
       : categoryExists
         ? `${categoryName} en Bogotá al Detal y Mayor`
-        : "Catálogo EDNA ATELIER Bogotá";
+        : "Catálogo de Pijamas, Buzos y Chaquetas en Bogotá";
 
   const description = sale
     ? categoryItem
@@ -36,8 +39,8 @@ export async function generateMetadata({
       : "Remates directos de taller EDNA ATELIER en San Victorino, Bogotá. Pijamas y buzos con descuento por unidad o al por mayor."
     : categoryExists
       ? category === "buzos"
-        ? "Compra buzos y hoodies confeccionados en Bogotá por EDNA ATELIER. Calidad de taller, envíos en Bogotá y toda Colombia por WhatsApp."
-        : `Compra ${categoryName.toLowerCase()} confeccionadas en Bogotá por EDNA ATELIER. Calidad de taller, envíos en Bogotá y toda Colombia por WhatsApp.`
+        ? "Compra buzos y hoodies confeccionados en Bogotá (San Victorino) al detal y por mayor en EDNA ATELIER. Envíos por WhatsApp a toda Colombia."
+        : `Compra ${categoryName.toLowerCase()} confeccionadas en Bogotá (San Victorino) al detal y por mayor en EDNA ATELIER. Envíos por WhatsApp a toda Colombia.`
       : "Catálogo completo de pijamas, buzos perchados, hoodies y chaquetas de EDNA ATELIER en Bogotá y San Victorino.";
 
   const canonical = categoryItem
@@ -69,7 +72,8 @@ export default async function ShopPage({
 }: {
   searchParams: Promise<ShopSearchInput>;
 }) {
-  const sp = await searchParams;
+  const [sp, requestHeaders] = await Promise.all([searchParams, headers()]);
+  const nonce = requestHeaders.get("x-nonce") ?? undefined;
   const parsed = parseShopSearchParams(sp);
 
   const filters = {
@@ -100,21 +104,53 @@ export default async function ShopPage({
   const chip = (active: boolean) =>
     `inline-flex min-h-11 shrink-0 items-center rounded-md border px-4 py-2 text-sm font-semibold transition ${
       active
-        ? "border-ink bg-volt text-ink shadow-sm"
+        ? "border-ink bg-burgundy text-white shadow-sm"
         : "border-ink/20 bg-white/75 text-ink backdrop-blur-md hover:-translate-y-0.5 hover:border-ink"
     }`;
 
   const activeCat = categories.find((c) => c.slug === filters.category);
+  const hasActiveFilters = Boolean(filters.category || filters.gender || filters.q || filters.sale || filters.sort);
   const title = filters.q
     ? `Resultados para “${filters.q}”`
     : filters.sale
       ? "Remates San Victorino"
       : (activeCat?.name ?? "Catálogo EDNA ATELIER");
 
+  const siteUrl = getSiteUrl();
+  const collectionUrl = activeCat
+    ? `${siteUrl}/tienda?categoria=${encodeURIComponent(activeCat.slug)}`
+    : filters.sale
+      ? `${siteUrl}/tienda?ofertas=1`
+      : `${siteUrl}/tienda`;
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "CollectionPage",
+        name: title,
+        url: collectionUrl,
+        description:
+          activeCat?.description ??
+          "Catálogo de pijamas, buzos y chaquetas confeccionadas en Bogotá por EDNA ATELIER.",
+        isPartOf: { "@id": `${siteUrl}/#website` },
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Inicio", item: siteUrl },
+          { "@type": "ListItem", position: 2, name: title, item: collectionUrl },
+        ],
+      },
+    ],
+  };
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-10">
+      <JsonLd nonce={nonce} data={jsonLd} />
+
       <div>
-        <p className="text-xs font-semibold uppercase tracking-widest text-clay-dark">
+        <p className="text-xs font-semibold uppercase tracking-widest text-olive">
           Taller Bogotá · Ventas al detal y mayor
         </p>
         <h1 className="font-display mt-1 text-3xl font-bold text-ink sm:text-4xl">{title}</h1>
@@ -180,7 +216,11 @@ export default async function ShopPage({
               Hombre
             </Link>
           </div>
-          <div className="flex flex-wrap items-center gap-3 text-sm">
+          <div
+            role="group"
+            aria-label="Ordenar prendas"
+            className="flex flex-wrap items-center gap-3 text-sm"
+          >
             <span className="text-ink/75">Ordenar:</span>
             {[
               ["", "Destacados"],
@@ -194,8 +234,8 @@ export default async function ShopPage({
                 aria-current={(filters.sort ?? "") === v ? "true" : undefined}
                 className={`inline-flex min-h-11 items-center underline-offset-4 ${
                   (filters.sort ?? "") === v
-                    ? "font-semibold text-clay-dark underline"
-                    : "text-ink/75 hover:text-clay-dark hover:underline"
+                    ? "font-semibold text-olive underline"
+                    : "text-ink/75 hover:text-olive hover:underline"
                 }`}
               >
                 {l}
@@ -206,7 +246,17 @@ export default async function ShopPage({
       </div>
 
       <h2 className="sr-only">Prendas del catálogo: {title}</h2>
-      <p className="mt-5 text-sm font-medium text-ink/75">{items.length} prendas disponibles</p>
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-2 text-sm">
+        <p className="font-medium text-ink/75">{items.length} prendas disponibles</p>
+        {hasActiveFilters && (
+          <Link
+            href="/tienda"
+            className="inline-flex min-h-11 items-center font-semibold text-olive underline underline-offset-4 hover:text-ink"
+          >
+            Limpiar filtros
+          </Link>
+        )}
+      </div>
 
       {items.length === 0 ? (
         <div className="glass-card mt-6 rounded-xl py-20 text-center">

@@ -21,7 +21,7 @@ export default function CookiesPage() {
     <div className="mx-auto max-w-3xl px-4 py-12 sm:px-6">
       <article className="glass-surface space-y-6 rounded-xl p-6 sm:p-10">
         <header>
-          <p className="text-xs font-semibold uppercase tracking-widest text-clay-dark">
+          <p className="text-xs font-semibold uppercase tracking-widest text-olive">
             Transparencia Digital
           </p>
           <h1 className="font-display mt-2 text-3xl font-bold text-ink sm:text-4xl">
@@ -91,10 +91,10 @@ export default function CookiesPage() {
         </section>
 
         <footer className="flex flex-wrap gap-3 border-t border-ink/10 pt-5 text-sm">
-          <Link href="/privacidad" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4 hover:text-clay-dark">
+          <Link href="/privacidad" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4 hover:text-olive">
             Política de Privacidad
           </Link>
-          <Link href="/tienda" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4 hover:text-clay-dark">
+          <Link href="/tienda" className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4 hover:text-olive">
             Volver al catálogo
           </Link>
         </footer>

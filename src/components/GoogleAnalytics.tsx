@@ -54,7 +54,7 @@ export function GoogleAnalytics({ measurementId, nonce }: Props) {
   const analyticsAllowed = useAnalyticsConsent();
 
   useEffect(() => {
-    if (!analyticsAllowed) {
+    if (!analyticsAllowed || isExcludedPath(pathname)) {
       window.__ednaAnalyticsEnabled = false;
       document.getElementById(GOOGLE_SCRIPT_ID)?.remove();
       window.dataLayer = [];
@@ -100,7 +100,7 @@ export function GoogleAnalytics({ measurementId, nonce }: Props) {
       window.dataLayer = [];
       removeGoogleCookies();
     };
-  }, [analyticsAllowed, measurementId, nonce]);
+  }, [analyticsAllowed, measurementId, nonce, pathname]);
 
   useEffect(() => {
     if (!analyticsAllowed || isExcludedPath(pathname) || !window.__ednaAnalyticsEnabled) {

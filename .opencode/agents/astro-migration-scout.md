@@ -1,7 +1,7 @@
 ---
 description: Explorador de migración a Astro. Identifica qué rutas de Cobijo pueden pasar a Astro con el menor riesgo y qué debe quedarse en Next.js.
 mode: subagent
-color: "#d8ff3e"
+color: "#712b3b"
 permissions:
   - action: "*"
     resource: "*"

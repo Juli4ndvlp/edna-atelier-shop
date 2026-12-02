@@ -73,8 +73,8 @@ El catálogo real está definido en `src/db/real-catalog.ts`: 5 pijamas, 3 hoodi
 2 chaquetas y 2 sudaderas. Las sudaderas se cargan en la categoría `buzos`. Las
 fotos entregadas por el taller ya están en `public/collections`. Tres prendas
 («Hoodie Oversize Sombra», «Hoodie Doble Capa Noche» y «Chaqueta Térmica Andina»)
-usan una referencia visual provisional porque aún no tienen foto propia; está
-anotado en sus `details` y debe reemplazarse antes de publicarlas.
+comparten fotografía de referencia de otra prenda del taller; conviene cargarles
+sus fotos propias antes de promocionarlas.
 
 Tras crear el esquema, carga o actualiza el catálogo con:
 

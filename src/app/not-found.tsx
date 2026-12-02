@@ -4,7 +4,7 @@ export default function NotFound() {
   return (
     <div className="mx-auto max-w-2xl px-4 py-16 text-center sm:px-6">
       <div className="glass-surface rounded-xl p-8 sm:p-12">
-        <p className="glass-pill inline-block rounded-md px-4 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-clay-dark">
+        <p className="glass-pill inline-block rounded-md px-4 py-1 text-xs font-semibold uppercase tracking-[0.2em] text-olive">
           Error 404 · EDNA ATELIER
         </p>
         <h1 className="font-display mt-4 text-4xl font-bold text-ink sm:text-5xl">
@@ -34,7 +34,7 @@ export default function NotFound() {
           <Link href="/tienda?categoria=chaquetas" className="glass-pill inline-flex min-h-11 items-center rounded-md px-4 py-2 font-medium text-ink">
             Chaquetas
           </Link>
-          <Link href="/tienda?ofertas=1" className="glass-pill inline-flex min-h-11 items-center rounded-md px-4 py-2 font-medium text-clay-dark">
+          <Link href="/tienda?ofertas=1" className="glass-pill inline-flex min-h-11 items-center rounded-md px-4 py-2 font-medium text-olive">
             Remates San Victorino
           </Link>
         </div>

@@ -1,8 +1,8 @@
-import { timingSafeEqual } from "node:crypto";
+import { createHash, timingSafeEqual } from "node:crypto";
 import { revalidateTag } from "next/cache";
 import { and, asc, eq, inArray, lte, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { orderItems, orders, products } from "@/db/schema";
+import { orderItems, orders, products, productVariants } from "@/db/schema";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -11,13 +11,15 @@ const RESERVATION_STATUSES = ["pendiente", "whatsapp"] as const;
 const BATCH_SIZE = 100;
 
 function isAuthorized(request: Request): boolean {
-  const secret = process.env.CRON_SECRET;
+  const secret = process.env.CRON_SECRET?.trim();
   const authorization = request.headers.get("authorization");
   if (!secret || secret.length < 32 || !authorization?.startsWith("Bearer ")) return false;
 
-  const provided = Buffer.from(authorization.slice("Bearer ".length));
-  const expected = Buffer.from(secret);
-  return provided.length === expected.length && timingSafeEqual(provided, expected);
+  const provided = createHash("sha256")
+    .update(authorization.slice("Bearer ".length))
+    .digest();
+  const expected = createHash("sha256").update(secret).digest();
+  return timingSafeEqual(provided, expected);
 }
 
 export async function GET(request: Request) {
@@ -30,14 +32,13 @@ export async function GET(request: Request) {
 
   try {
     const result = await db.transaction(async (tx) => {
-      const now = new Date();
       const expiredOrders = await tx
         .select({ id: orders.id })
         .from(orders)
         .where(
           and(
             inArray(orders.status, [...RESERVATION_STATUSES]),
-            lte(orders.reservationExpiresAt, now),
+            lte(orders.reservationExpiresAt, sql`now()`),
           ),
         )
         .orderBy(asc(orders.reservationExpiresAt), asc(orders.id))
@@ -48,17 +49,45 @@ export async function GET(request: Request) {
 
       const ids = expiredOrders.map((order) => order.id);
       const lines = await tx
-        .select({ productId: orderItems.productId, quantity: orderItems.quantity })
+        .select({
+          productId: orderItems.productId,
+          size: orderItems.size,
+          quantity: orderItems.quantity,
+        })
         .from(orderItems)
         .where(inArray(orderItems.orderId, ids));
 
       const unitsByProduct = new Map<number, number>();
+      const unitsByVariant = new Map<string, { productId: number; size: string; quantity: number }>();
+
       for (const line of lines) {
         if (line.productId === null) continue;
         unitsByProduct.set(
           line.productId,
           (unitsByProduct.get(line.productId) ?? 0) + line.quantity,
         );
+        const key = `${line.productId}::${line.size}`;
+        const prev = unitsByVariant.get(key);
+        unitsByVariant.set(key, {
+          productId: line.productId,
+          size: line.size,
+          quantity: (prev?.quantity ?? 0) + line.quantity,
+        });
+      }
+
+      const sortedVariantUpdates = [...unitsByVariant.values()].sort(
+        (a, b) => a.productId - b.productId || a.size.localeCompare(b.size),
+      );
+      for (const variantUpdate of sortedVariantUpdates) {
+        await tx
+          .update(productVariants)
+          .set({ stock: sql`${productVariants.stock} + ${variantUpdate.quantity}` })
+          .where(
+            and(
+              eq(productVariants.productId, variantUpdate.productId),
+              eq(productVariants.size, variantUpdate.size),
+            ),
+          );
       }
 
       const sortedUpdates = [...unitsByProduct.entries()].sort((a, b) => a[0] - b[0]);
@@ -76,7 +105,7 @@ export async function GET(request: Request) {
           and(
             inArray(orders.id, ids),
             inArray(orders.status, [...RESERVATION_STATUSES]),
-            lte(orders.reservationExpiresAt, now),
+            lte(orders.reservationExpiresAt, sql`now()`),
           ),
         );
 
@@ -87,7 +116,7 @@ export async function GET(request: Request) {
     });
 
     if (result.expired > 0) {
-      revalidateTag("catalog", "max");
+      revalidateTag("catalog", { expire: 0 });
     }
 
     return Response.json({ ok: true, ...result });

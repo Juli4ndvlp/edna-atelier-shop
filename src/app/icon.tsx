@@ -13,13 +13,13 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "#d8ff3e",
-          color: "#090a0a",
-          border: "3px solid #090a0a",
+          background: "#712b3b",
+          color: "#f2f0e9",
+          border: "3px solid #1c1e19",
           borderRadius: 12,
           fontSize: 30,
-          fontFamily: "Arial Black, sans-serif",
-          fontWeight: 900,
+          fontFamily: "ui-sans-serif, system-ui, sans-serif",
+          fontWeight: 700,
         }}
       >
         EA

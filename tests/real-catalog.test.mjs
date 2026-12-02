@@ -55,5 +55,36 @@ test("todas las prendas tienen precio, stock y archivos de imagen reales", async
     for (const src of product.images) {
       assert.ok(existsSync(resolve(root, "public", `.${src}`)), `${product.slug}: falta ${src}`);
     }
+    assert.ok(
+      !product.details.some((d) => /pendiente de foto/i.test(d)),
+      `${product.slug} expone nota interna`,
+    );
+  }
+
+  assert.ok(realProducts.some((product) => product.compareAtPrice && product.compareAtPrice > product.price));
+});
+
+test("el lookbook enlaza a prendas válidas del catálogo real y archivos locales", async () => {
+  const { realProducts } = await loadCatalog();
+  const realSlugs = new Set(realProducts.map((p) => p.slug));
+  const outfile = resolve(outDir, "media.mjs");
+  await build({
+    entryPoints: [resolve(root, "src/lib/media.ts")],
+    bundle: true,
+    write: true,
+    outfile,
+    format: "esm",
+    platform: "node",
+    logLevel: "silent",
+  });
+  const { LOOKBOOK_VIDEOS } = await import(pathToFileURL(outfile).href);
+
+  for (const item of LOOKBOOK_VIDEOS) {
+    assert.ok(existsSync(resolve(root, "public", `.${item.src}`)), `falta video ${item.src}`);
+    assert.ok(existsSync(resolve(root, "public", `.${item.poster}`)), `falta poster ${item.poster}`);
+    if (item.href.startsWith("/producto/")) {
+      const slug = item.href.slice("/producto/".length);
+      assert.ok(realSlugs.has(slug), `LOOKBOOK_VIDEOS enlaza a slug inexistente en real-catalog: ${slug}`);
+    }
   }
 });

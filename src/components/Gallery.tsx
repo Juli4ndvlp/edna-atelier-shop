@@ -36,7 +36,7 @@ export function Gallery({ images, media, alt }: Props) {
               aria-current={i === active ? "true" : undefined}
               className={`relative aspect-[3/4] w-18 shrink-0 overflow-hidden rounded-lg border-2 transition sm:w-20 ${
                 i === active
-                  ? "border-ink ring-2 ring-volt"
+                  ? "border-ink ring-2 ring-burgundy"
                   : "border-ink/30 opacity-90 hover:opacity-100"
               }`}
               aria-label={
@@ -49,7 +49,7 @@ export function Gallery({ images, media, alt }: Props) {
               {item.kind === "video" && (
                 <span
                   aria-hidden="true"
-                  className="absolute bottom-1.5 right-1.5 rounded bg-ink/90 px-1.5 py-0.5 text-[10px] font-bold text-volt"
+                  className="absolute bottom-1.5 right-1.5 rounded bg-ink/90 px-1.5 py-0.5 text-[10px] font-bold text-brass"
                 >
                   ▶
                 </span>

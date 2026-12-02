@@ -1,14 +1,17 @@
 import { randomBytes } from "crypto";
 import { revalidateTag } from "next/cache";
-import { asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, gt, inArray, or, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/db";
-import { orderItems, orders, products } from "@/db/schema";
-import { calcShipping } from "@/lib/format";
+import { orderItems, orders, products, productVariants } from "@/db/schema";
+import { quoteOrderLines } from "@/lib/format";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { readJsonBody } from "@/lib/request-json";
 
 export const dynamic = "force-dynamic";
+
+const MAX_ACTIVE_OPEN_ORDERS_PER_CONTACT = 3;
+const MAX_UNITS_PER_PRODUCT_PER_ORDER = 20;
 
 const orderSchema = z.object({
   expectedTotal: z.number().int().nonnegative().optional(),
@@ -17,9 +20,8 @@ const orderSchema = z.object({
   phone: z
     .string()
     .trim()
-    .regex(/^[+\d\s()-]{0,25}$/, "Teléfono no válido")
-    .optional()
-    .default(""),
+    .regex(/^[+\d\s()-]{7,25}$/, "Indica un teléfono o WhatsApp válido")
+    .refine((value) => value.replace(/\D/g, "").length >= 7, "Indica un teléfono o WhatsApp válido"),
   address: z.string().trim().min(5, "Indica tu dirección").max(200),
   city: z.string().trim().min(2, "Indica tu ciudad").max(100),
   postalCode: z.string().trim().min(2, "Indica tu barrio o localidad").max(80),
@@ -31,11 +33,11 @@ const orderSchema = z.object({
         productId: z.number().int().positive(),
         size: z.string().min(1).max(10),
         color: z.string().min(1).max(40),
-        quantity: z.number().int().min(1).max(20),
+        quantity: z.number().int().min(1).max(MAX_UNITS_PER_PRODUCT_PER_ORDER),
       }),
     )
     .min(1, "El carrito está vacío")
-    .max(40),
+    .max(20),
 });
 
 class OrderError extends Error {
@@ -45,8 +47,11 @@ class OrderError extends Error {
       subtotal: number;
       shipping: number;
       total: number;
+      wholesaleApplied: boolean;
+      wholesaleSavings: number;
       items: { productId: number; price: number }[];
     },
+    readonly statusCode = 409,
   ) {
     super(message);
   }
@@ -57,6 +62,18 @@ export async function POST(request: Request) {
   if (!ip) {
     return Response.json({ error: "La IP del cliente no está configurada en el proxy" }, { status: 503 });
   }
+
+  const replayRateLimit = await checkRateLimit(`orders-replay:${ip}`, 30, 1000 * 60 * 10);
+  if (replayRateLimit === "unavailable") {
+    return Response.json({ error: "El servicio no está disponible temporalmente" }, { status: 503 });
+  }
+  if (replayRateLimit === "limited") {
+    return Response.json(
+      { error: "Has realizado demasiados intentos. Espera unos minutos." },
+      { status: 429 },
+    );
+  }
+
   const idempotencyKey = request.headers.get("idempotency-key")?.trim();
   if (
     !idempotencyKey ||
@@ -76,8 +93,6 @@ export async function POST(request: Request) {
 
   const database = db;
 
-  // Un reintento con la misma clave debe devolver la orden existente aunque el
-  // cliente haya agotado su cuota por una respuesta perdida.
   try {
     const [replayed] = await database
       .select({ code: orders.code })
@@ -90,7 +105,7 @@ export async function POST(request: Request) {
     return Response.json({ error: "No se pudo verificar el pedido" }, { status: 503 });
   }
 
-  const rateLimit = await checkRateLimit(`orders:${ip}`, 15, 1000 * 60 * 10);
+  const rateLimit = await checkRateLimit(`orders:${ip}`, 8, 1000 * 60 * 10);
   if (rateLimit === "unavailable") {
     return Response.json({ error: "El servicio no está disponible temporalmente" }, { status: 503 });
   }
@@ -117,6 +132,8 @@ export async function POST(request: Request) {
     );
   }
   const data = parsed.data;
+  const normalizedEmail = data.email.trim().toLowerCase();
+  const normalizedPhoneDigits = data.phone.replace(/\D/g, "");
 
   try {
     let createdOrder: { id: number; code: string } | undefined;
@@ -124,6 +141,27 @@ export async function POST(request: Request) {
       const code = `EA-${randomBytes(6).toString("hex").toUpperCase()}`;
       try {
         createdOrder = await database.transaction(async (tx) => {
+          const [{ activeCount }] = await tx
+            .select({ activeCount: sql<number>`count(*)::int` })
+            .from(orders)
+            .where(
+              and(
+                inArray(orders.status, ["pendiente", "whatsapp"]),
+                gt(orders.reservationExpiresAt, sql`now()`),
+                or(
+                  sql`lower(trim(${orders.email})) = ${normalizedEmail}`,
+                  sql`regexp_replace(${orders.phone}, '\D', '', 'g') = ${normalizedPhoneDigits}`,
+                ),
+              ),
+            );
+          if (activeCount >= MAX_ACTIVE_OPEN_ORDERS_PER_CONTACT) {
+            throw new OrderError(
+              "Ya tienes pedidos activos pendientes de confirmación. Escríbenos por WhatsApp si necesitas modificar uno.",
+              undefined,
+              429,
+            );
+          }
+
           const ids = [...new Set(data.items.map((i) => i.productId))];
           const rows = await tx
             .select()
@@ -133,13 +171,42 @@ export async function POST(request: Request) {
             .for("update");
           const byId = new Map(rows.map((p) => [p.id, p]));
 
+          const variantRows = await tx
+            .select()
+            .from(productVariants)
+            .where(inArray(productVariants.productId, ids))
+            .orderBy(asc(productVariants.productId), asc(productVariants.id))
+            .for("update");
+
+          const variantsByProduct = new Map<number, Map<string, { id: number; stock: number }>>();
+          for (const v of variantRows) {
+            let sizeMap = variantsByProduct.get(v.productId);
+            if (!sizeMap) {
+              sizeMap = new Map();
+              variantsByProduct.set(v.productId, sizeMap);
+            }
+            sizeMap.set(v.size, { id: v.id, stock: v.stock });
+          }
+
           const qtyByProduct = new Map<number, number>();
+          const qtyByVariantKey = new Map<string, { productId: number; size: string; qty: number }>();
+
           for (const item of data.items) {
             const nextQty = (qtyByProduct.get(item.productId) ?? 0) + item.quantity;
-            if (nextQty > 40) {
-              throw new OrderError("Para más de 40 unidades por prenda cotiza por WhatsApp mayorista");
+            if (nextQty > MAX_UNITS_PER_PRODUCT_PER_ORDER) {
+              throw new OrderError(
+                `Para más de ${MAX_UNITS_PER_PRODUCT_PER_ORDER} unidades por prenda cotiza por WhatsApp mayorista`,
+              );
             }
             qtyByProduct.set(item.productId, nextQty);
+
+            const vKey = `${item.productId}::${item.size}`;
+            const prevV = qtyByVariantKey.get(vKey);
+            qtyByVariantKey.set(vKey, {
+              productId: item.productId,
+              size: item.size,
+              qty: (prevV?.qty ?? 0) + item.quantity,
+            });
           }
 
           const lines = data.items.map((item) => {
@@ -152,6 +219,22 @@ export async function POST(request: Request) {
             return { p, item };
           });
 
+          for (const [, vReq] of qtyByVariantKey) {
+            const p = byId.get(vReq.productId)!;
+            const sizeMap = variantsByProduct.get(vReq.productId);
+            if (sizeMap) {
+              const vRow = sizeMap.get(vReq.size);
+              const available = vRow?.stock ?? 0;
+              if (available < vReq.qty) {
+                throw new OrderError(
+                  available === 0
+                    ? `${p.name} está agotado en talla ${vReq.size}`
+                    : `Solo quedan ${available} unidades de ${p.name} en talla ${vReq.size}`,
+                );
+              }
+            }
+          }
+
           for (const [pid, qty] of qtyByProduct) {
             const p = byId.get(pid)!;
             if (p.stock < qty) {
@@ -163,17 +246,27 @@ export async function POST(request: Request) {
             }
           }
 
-          const subtotal = lines.reduce((n, { p, item }) => n + p.price * item.quantity, 0);
-          const shipping = calcShipping(subtotal);
-          const total = subtotal + shipping;
-          if (data.expectedTotal !== undefined && data.expectedTotal !== total) {
+          const quote = quoteOrderLines(
+            lines.map(({ p, item }) => ({
+              productId: p.id,
+              unitPrice: p.price,
+              quantity: item.quantity,
+            })),
+          );
+
+          if (data.expectedTotal !== undefined && data.expectedTotal !== quote.total) {
             throw new OrderError(
               "El precio o el envío cambió. Revisa el nuevo total y confirma otra vez.",
               {
-                subtotal,
-                shipping,
-                total,
-                items: lines.map(({ p }) => ({ productId: p.id, price: p.price })),
+                subtotal: quote.subtotal,
+                shipping: quote.shipping,
+                total: quote.total,
+                wholesaleApplied: quote.wholesaleApplied,
+                wholesaleSavings: quote.wholesaleSavings,
+                items: lines.map(({ p }, idx) => ({
+                  productId: p.id,
+                  price: quote.lines[idx].unitPrice,
+                })),
               },
             );
           }
@@ -193,24 +286,41 @@ export async function POST(request: Request) {
               paymentMethod: data.paymentMethod,
               status: data.paymentMethod === "whatsapp" ? "whatsapp" : "pendiente",
               reservationExpiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
-              subtotal,
-              shipping,
-              total,
+              subtotal: quote.subtotal,
+              shipping: quote.shipping,
+              total: quote.total,
             })
             .returning({ id: orders.id, code: orders.code });
 
           await tx.insert(orderItems).values(
-            lines.map(({ p, item }) => ({
+            lines.map(({ p, item }, idx) => ({
               orderId: order.id,
               productId: p.id,
               name: p.name,
               image: p.images[0] ?? "",
               size: item.size,
               color: item.color,
-              price: p.price,
+              price: quote.lines[idx].unitPrice,
               quantity: item.quantity,
             })),
           );
+
+          const sortedVariantUpdates = [...qtyByVariantKey.values()].sort(
+            (a, b) => a.productId - b.productId || a.size.localeCompare(b.size),
+          );
+          for (const vReq of sortedVariantUpdates) {
+            const sizeMap = variantsByProduct.get(vReq.productId);
+            const vRow = sizeMap?.get(vReq.size);
+            if (!vRow) continue;
+            const res = await tx
+              .update(productVariants)
+              .set({ stock: sql`${productVariants.stock} - ${vReq.qty}` })
+              .where(
+                sql`${productVariants.id} = ${vRow.id} and ${productVariants.stock} >= ${vReq.qty}`,
+              )
+              .returning({ id: productVariants.id });
+            if (res.length === 0) throw new OrderError("El stock cambió, inténtalo de nuevo");
+          }
 
           const sortedUpdates = [...qtyByProduct.entries()].sort((a, b) => a[0] - b[0]);
           for (const [pid, qty] of sortedUpdates) {
@@ -240,12 +350,12 @@ export async function POST(request: Request) {
     }
     if (!createdOrder) throw new Error("Could not allocate an order ID");
 
-    revalidateTag("catalog", "max");
+    revalidateTag("catalog", { expire: 0 });
     return Response.json({ ok: true, code: createdOrder.code }, { status: 201 });
   } catch (err) {
     if (err instanceof OrderError) {
-      if (err.quote) return Response.json({ error: err.message, quote: err.quote }, { status: 409 });
-      return Response.json({ error: err.message }, { status: 409 });
+      if (err.quote) return Response.json({ error: err.message, quote: err.quote }, { status: err.statusCode });
+      return Response.json({ error: err.message }, { status: err.statusCode });
     }
     if ((err as { code?: string })?.code === "23505") {
       try {

@@ -31,7 +31,6 @@ function isCartItem(value: unknown): value is CartItem {
     v.name.length > 0 &&
     v.name.length <= 160 &&
     typeof v.image === "string" &&
-    v.image.length > 0 &&
     v.image.length <= 500 &&
     typeof v.price === "number" &&
     Number.isInteger(v.price) &&

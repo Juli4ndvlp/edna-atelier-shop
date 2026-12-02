@@ -46,3 +46,15 @@ test("el resumen de una orden usa los totales persistidos, no los vigentes", asy
   assert.match(message, /\*Envío:\*.*12\.000/);
   assert.match(message, /\*Total:\*.*91\.900/);
 });
+
+test("buildWhatsAppUrl añade prefijo 57 a celulares colombianos de 10 dígitos", async () => {
+  const { buildWhatsAppUrl } = await loadModule();
+  const prev = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER;
+  process.env.NEXT_PUBLIC_WHATSAPP_NUMBER = "3153840957";
+  try {
+    const url = buildWhatsAppUrl("Hola");
+    assert.ok(url.startsWith("https://wa.me/573153840957?text="), url);
+  } finally {
+    process.env.NEXT_PUBLIC_WHATSAPP_NUMBER = prev;
+  }
+});

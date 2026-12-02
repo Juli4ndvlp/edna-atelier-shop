@@ -5,9 +5,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { cartActions, useCart } from "@/lib/cart";
-import { calcShipping, formatPrice } from "@/lib/format";
+import { calcShipping, formatPrice, quoteOrderLines } from "@/lib/format";
 import { getOrCreateOrderIdempotencyKey, markOrderRedirect } from "@/lib/order-idempotency";
 import { trackGa4Event } from "@/lib/analytics";
+import { buildSafeWhatsAppUrl } from "@/lib/whatsapp";
 
 const PAYMENTS = [
   {
@@ -65,7 +66,11 @@ function parseServerQuote(value: unknown): ServerQuote | null {
 
 export default function CheckoutPage() {
   const router = useRouter();
-  const { items, subtotal } = useCart();
+  const { items } = useCart();
+  const fallbackQuote = quoteOrderLines(
+    items.map((i) => ({ productId: i.productId, unitPrice: i.price, quantity: i.quantity })),
+  );
+  const subtotal = fallbackQuote.subtotal;
   const shipping = calcShipping(subtotal);
   const [payment, setPayment] = useState<(typeof PAYMENTS)[number]["id"]>("whatsapp");
   const [acceptedTerms, setAcceptedTerms] = useState(false);
@@ -78,7 +83,8 @@ export default function CheckoutPage() {
   const currentQuote = quote?.cartSignature === cartSignature ? quote : null;
   const displayedSubtotal = currentQuote?.subtotal ?? subtotal;
   const displayedShipping = currentQuote?.shipping ?? shipping;
-  const displayedTotal = currentQuote?.total ?? subtotal + shipping;
+  const displayedTotal = currentQuote?.total ?? fallbackQuote.total;
+  const whatsappUnavailable = buildSafeWhatsAppUrl("check") === null;
   const lastCheckoutSignature = useRef<string | null>(null);
 
   useEffect(() => {
@@ -86,6 +92,33 @@ export default function CheckoutPage() {
     lastCheckoutSignature.current = cartSignature;
     trackGa4Event("begin_checkout");
   }, [cartSignature, items.length]);
+
+  useEffect(() => {
+    if (items.length === 0) return;
+    const controller = new AbortController();
+    fetch("/api/cart/quote", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: controller.signal,
+      body: JSON.stringify({
+        items: items.map(({ productId, size, color, quantity }) => ({
+          productId,
+          size,
+          color,
+          quantity,
+        })),
+      }),
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((raw) => {
+        const parsedQuote = parseServerQuote(raw);
+        if (parsedQuote) setQuote({ ...parsedQuote, cartSignature });
+      })
+      .catch(() => {
+        // El servidor recalcula nuevamente en POST /api/orders.
+      });
+    return () => controller.abort();
+  }, [cartSignature, items]);
 
   if (items.length === 0 && !loading) {
     return (
@@ -201,6 +234,8 @@ export default function CheckoutPage() {
                   name="phone"
                   type="tel"
                   required
+                  minLength={7}
+                  maxLength={25}
                   placeholder="Ej: 300 123 4567"
                   className="input"
                   autoComplete="tel"
@@ -267,7 +302,7 @@ export default function CheckoutPage() {
                     value={p.id}
                     checked={payment === p.id}
                     onChange={() => setPayment(p.id)}
-                    className="mt-1 h-4 w-4 accent-clay-dark"
+                    className="mt-1 h-4 w-4 accent-olive"
                   />
                   <span>
                     <span className="block font-medium text-ink">{p.label}</span>
@@ -276,6 +311,12 @@ export default function CheckoutPage() {
                 </label>
               ))}
             </div>
+            {payment === "whatsapp" && whatsappUnavailable && (
+              <p className="mt-3 rounded-lg border border-ink/25 bg-burgundy/30 p-3 text-xs font-medium text-ink">
+                La línea automática de WhatsApp está en mantenimiento. Puedes confirmar tu pedido igual
+                o elegir otro método y te contactaremos por correo o teléfono.
+              </p>
+            )}
           </fieldset>
         </div>
 
@@ -318,29 +359,34 @@ export default function CheckoutPage() {
             </div>
           </dl>
 
-          <div className="mt-4 flex items-start gap-2.5 text-xs leading-relaxed text-ink/85">
-            <input
-              id="checkout-terms-consent"
-              type="checkbox"
-              checked={acceptedTerms}
-              onChange={(e) => setAcceptedTerms(e.target.checked)}
-              className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-clay-dark"
-            />
-            <span>
-              <label htmlFor="checkout-terms-consent" className="cursor-pointer">
-                He leído y acepto la{" "}
-              </label>
-              <Link href="/privacidad" className="inline-block py-1 font-semibold underline underline-offset-4">
+          <div className="mt-4 space-y-1 text-xs leading-relaxed text-ink/85">
+            <label
+              htmlFor="checkout-terms-consent"
+              className="flex min-h-11 cursor-pointer items-center gap-2.5"
+            >
+              <input
+                id="checkout-terms-consent"
+                type="checkbox"
+                checked={acceptedTerms}
+                onChange={(e) => setAcceptedTerms(e.target.checked)}
+                className="h-5 w-5 shrink-0 cursor-pointer accent-olive"
+              />
+              <span>He leído y acepto la Política de Privacidad y los Términos y Condiciones.</span>
+            </label>
+            <div className="flex flex-wrap gap-x-4 pl-7">
+              <Link
+                href="/privacidad"
+                className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+              >
                 Política de Privacidad
-              </Link>{" "}
-              <label htmlFor="checkout-terms-consent" className="cursor-pointer">
-                y los{" "}
-              </label>
-              <Link href="/terminos" className="inline-block py-1 font-semibold underline underline-offset-4">
+              </Link>
+              <Link
+                href="/terminos"
+                className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+              >
                 Términos y Condiciones
               </Link>
-              .
-            </span>
+            </div>
           </div>
 
           {error && (

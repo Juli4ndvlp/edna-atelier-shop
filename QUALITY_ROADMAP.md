@@ -9,7 +9,7 @@ fallos ya comprobados.
 | Fase | Estado | Validación / nota |
 | --- | --- | --- |
 | 0. Inventario y base del proyecto | Hecha | AutoSkills instalado; instrucciones del repo y agentes de Cobijo creados. |
-| 1. Identidad visual | Hecha | Blanco/negro + volt, liquid glass, foco visible y movimiento reducido. Falta revisión visual manual en varios móviles. |
+| 1. Identidad visual | Hecha | Old money (papel/oliva/borgoña + latón), liquid glass, foco visible y movimiento reducido. Falta revisión visual manual en varios móviles. |
 | 2. Pedidos, precios y stock | Código hecho; operación pendiente | Idempotencia, recotización y reserva transaccional. Faltan migraciones y pruebas concurrentes contra Postgres no productivo. |
 | 3. Seguridad y administración | Código implementado; validación de hosting pendiente | CSP con nonce, control de estado y PII reducida. Rate limit, secretos, límite de cuerpos y confianza en proxy están implementados; hosting, cron y secretos de producción siguen sin confirmar. Parte del código está en `main` y parte tiene cambios locales sin commit. |
 | 4. SEO, accesibilidad y conversión | Cambios de código en `main`; validación pendiente | Las reglas de indexación de filtros y el estado accesible de controles activos están implementados. Falta revisión manual y evidencia; Search Console, WCAG y Core Web Vitals de campo siguen pendientes. |

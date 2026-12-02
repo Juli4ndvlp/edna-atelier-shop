@@ -39,44 +39,8 @@ const PRODUCT_VIDEO_BY_SLUG: Record<string, { src: string; poster: string; alt: 
   "pijama-satin-encaje": {
     src: "/videos/lookbook-atelier-edna.mp4",
     poster: "/collections/duo-pijamas-atelier.webp",
-    alt: "Pasarela de Dúo Pijama Satén y Encaje EDNA ATELIER",
+    alt: "Pasarela de Pijama Satén y Encaje EDNA ATELIER",
   },
-  "pijama-botanica-lavanda": {
-    src: "/videos/pijama-blanca-rosas.mp4",
-    poster: "/collections/pijama-botanica-lavanda-modelo.webp",
-    alt: "Video detalle de la Pijama Camisera Lavanda",
-  },
-  "pijama-botanica-verde": {
-    src: "/videos/coleccion-completa-edna.mp4",
-    poster: "/collections/pijama-botanica-verde-modelo.webp",
-    alt: "Colección botánica en algodón de EDNA ATELIER",
-  },
-  "pijama-hombre-gris": {
-    src: "/videos/pijama-hombre-gris.mp4",
-    poster: "/collections/pijama-hombre-gris-atelier.webp",
-    alt: "Video de la Pijama Punto Hombre Gris Carbón",
-  },
-  "buzo-hoodie-verde-bosque": {
-    src: "/videos/buzo-sudadera-verde.mp4",
-    poster: "/collections/buzo-hoodie-verde-modelo.webp",
-    alt: "Video con modelo del Conjunto Hoodie Verde Bosque",
-  },
-  "sudadera-rosa-mujer": {
-    src: "/videos/sudadera-rosa-mujer.mp4",
-    poster: "/collections/sudadera-rosa-mujer-atelier.webp",
-    alt: "Video urbano del Conjunto Sudadera Rosa Mujer",
-  },
-  "sudadera-rosa-hombre": {
-    src: "/videos/sudadera-rosa-hombre.mp4",
-    poster: "/collections/sudadera-completa-rosa-hombre-modelo.webp",
-    alt: "Video con modelo de la Sudadera Completa Rosa Hombre",
-  },
-  "chaqueta-negra-urbana": {
-    src: "/videos/chaqueta-negra-urbana.mp4",
-    poster: "/collections/chaqueta-negra-urbana-modelo.webp",
-    alt: "Video con modelo de la Chaqueta Polar Negra Urbana",
-  },
-  // Slugs del catálogo real cargado en producción.
   "pijama-camisera-lavanda": {
     src: "/videos/pijama-blanca-rosas.mp4",
     poster: "/collections/pijama-botanica-lavanda-modelo.webp",
@@ -87,15 +51,15 @@ const PRODUCT_VIDEO_BY_SLUG: Record<string, { src: string; poster: string; alt: 
     poster: "/collections/pijama-botanica-verde-modelo.webp",
     alt: "Colección botánica en algodón de EDNA ATELIER",
   },
+  "pijama-hombre-gris": {
+    src: "/videos/pijama-hombre-gris.mp4",
+    poster: "/collections/pijama-hombre-gris-atelier.webp",
+    alt: "Video de la Pijama Punto Hombre Gris Carbón",
+  },
   "hoodie-perchado-verde-bosque": {
     src: "/videos/buzo-sudadera-verde.mp4",
     poster: "/collections/buzo-hoodie-verde-modelo.webp",
     alt: "Video con modelo del Hoodie Perchado Verde Bosque",
-  },
-  "chaqueta-bomber-urbana": {
-    src: "/videos/chaqueta-negra-urbana.mp4",
-    poster: "/collections/chaqueta-negra-urbana-modelo.webp",
-    alt: "Video con modelo de la Chaqueta Bomber Urbana",
   },
   "sudadera-clasica-rosa": {
     src: "/videos/sudadera-rosa-mujer.mp4",
@@ -106,6 +70,11 @@ const PRODUCT_VIDEO_BY_SLUG: Record<string, { src: string; poster: string; alt: 
     src: "/videos/sudadera-rosa-hombre.mp4",
     poster: "/collections/sudadera-completa-rosa-hombre-modelo.webp",
     alt: "Video con modelo de la Sudadera Cuello Alto Atelier",
+  },
+  "chaqueta-bomber-urbana": {
+    src: "/videos/chaqueta-negra-urbana.mp4",
+    poster: "/collections/chaqueta-negra-urbana-modelo.webp",
+    alt: "Video con modelo de la Chaqueta Bomber Urbana",
   },
 };
 
@@ -133,21 +102,21 @@ export const LOOKBOOK_VIDEOS: LookbookVideo[] = [
   {
     id: "hoodie-verde",
     tag: "Buzos Perchados",
-    title: "Conjunto Hoodie Verde Bosque",
+    title: "Hoodie Perchado Verde Bosque",
     subtitle: "Algodón perchado grueso para el frío bogotano, corte relajado.",
     src: "/videos/buzo-sudadera-verde.mp4",
     poster: "/collections/buzo-hoodie-verde-modelo.webp",
-    href: "/producto/buzo-hoodie-verde-bosque",
+    href: "/producto/hoodie-perchado-verde-bosque",
     cta: "Ver prenda",
   },
   {
     id: "chaqueta-negra",
     tag: "Edición Urbana",
-    title: "Chaqueta Polar Negra",
+    title: "Chaqueta Bomber Urbana",
     subtitle: "Abrigo liviano cuello alto con cierre completo y bolsillos frontales.",
     src: "/videos/chaqueta-negra-urbana.mp4",
     poster: "/collections/chaqueta-negra-urbana-modelo.webp",
-    href: "/producto/chaqueta-negra-urbana",
+    href: "/producto/chaqueta-bomber-urbana",
     cta: "Ver chaqueta",
   },
 ];

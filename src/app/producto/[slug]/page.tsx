@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
       url: canonical,
       type: "website",
       images: primaryImage
-        ? [{ url: primaryImage, width: 941, height: 1672, alt: p.name }]
+        ? [{ url: primaryImage, alt: p.name }]
         : undefined,
     },
     twitter: {
@@ -66,16 +66,42 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
         "@type": "Product",
         name: product.name,
         description: product.description,
-        image: product.images,
+        image: product.images.map((img) => (img.startsWith("http") ? img : `${siteUrl}${img}`)),
         sku: product.slug,
+        category: product.categoryName,
         brand: { "@type": "Brand", name: "EDNA ATELIER" },
         offers: {
           "@type": "Offer",
           url: productUrl,
           priceCurrency: "COP",
           price: String(product.price),
+          itemCondition: "https://schema.org/NewCondition",
           availability:
             product.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+          seller: {
+            "@type": "ClothingStore",
+            "@id": `${siteUrl}/#store`,
+            name: "EDNA ATELIER",
+          },
+          shippingDetails: {
+            "@type": "OfferShippingDetails",
+            shippingRate: {
+              "@type": "MonetaryAmount",
+              value: product.price >= 180000 ? "0" : "12000",
+              currency: "COP",
+            },
+            shippingDestination: {
+              "@type": "DefinedRegion",
+              addressCountry: "CO",
+            },
+          },
+          hasMerchantReturnPolicy: {
+            "@type": "MerchantReturnPolicy",
+            applicableCountry: "CO",
+            returnPolicyCategory: "https://schema.org/MerchantReturnFiniteReturnWindow",
+            merchantReturnDays: 15,
+            returnMethod: "https://schema.org/ReturnByMail",
+          },
         },
       },
       {
@@ -101,7 +127,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
       <nav aria-label="Ruta de navegación" className="mb-6 text-sm text-ink/75">
         <ol className="flex flex-wrap items-center gap-1.5">
           <li>
-            <Link href="/" className="inline-flex min-h-11 items-center hover:text-clay-dark hover:underline">
+            <Link href="/" className="inline-flex min-h-11 items-center hover:text-olive hover:underline">
               Inicio
             </Link>
           </li>
@@ -109,7 +135,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           <li>
             <Link
               href={`/tienda?categoria=${product.categorySlug}`}
-              className="inline-flex min-h-11 items-center hover:text-clay-dark hover:underline"
+              className="inline-flex min-h-11 items-center hover:text-olive hover:underline"
             >
               {product.categoryName}
             </Link>
@@ -129,7 +155,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
         />
 
         <div className="lg:py-2">
-          <p className="text-xs font-semibold uppercase tracking-wider text-clay-dark">
+          <p className="text-xs font-semibold uppercase tracking-wider text-olive">
             {product.categoryName} ·{" "}
             {product.gender === "unisex" ? "Unisex" : product.gender === "mujer" ? "Mujer" : "Hombre"}
           </p>
@@ -138,12 +164,12 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
           </h1>
           <div className="mt-4 flex flex-wrap items-baseline gap-3">
             <span className="text-3xl font-semibold text-ink">{formatPrice(product.price)}</span>
-            {product.compareAtPrice && (
+            {discount > 0 && product.compareAtPrice && (
               <>
                 <span className="text-lg text-ink/65 line-through">
                   {formatPrice(product.compareAtPrice)}
                 </span>
-                <span className="whitespace-nowrap rounded-md border border-ink bg-volt px-2.5 py-1 text-xs font-bold text-ink">
+                <span className="whitespace-nowrap rounded-md border border-ink bg-burgundy px-2.5 py-1 text-xs font-bold text-white">
                   Remate -{discount}%
                 </span>
               </>
@@ -156,16 +182,18 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
               id: product.id,
               slug: product.slug,
               name: product.name,
+              categorySlug: product.categorySlug,
               price: product.price,
-              image: product.images[0],
+              image: getPrimaryImage(product),
               sizes: product.sizes,
               colors: product.colors,
               stock: product.stock,
+              variants: product.variants,
             }}
           />
 
           <div className="glass-card mt-6 space-y-2 rounded-xl p-5 text-sm">
-            <p className="font-semibold text-ink">Detalles de confección y cuidados</p>
+            <h2 className="text-base font-semibold text-ink">Detalles de confección y cuidados</h2>
             <ul className="list-disc space-y-1 pl-5 text-ink/80">
               {product.details.map((d) => (
                 <li key={d}>{d}</li>

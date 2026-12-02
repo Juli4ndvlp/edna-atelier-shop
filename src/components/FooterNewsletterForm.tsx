@@ -47,38 +47,38 @@ export function FooterNewsletterForm() {
             onChange={(e) => setEmail(e.target.value)}
             placeholder="Tu correo para remates y catálogos"
             aria-label="Correo para recibir ofertas y remates"
-            className="input !border-white/30 !bg-white/12 !text-white placeholder:text-white/75 focus:!border-volt focus:!bg-white/15"
+            className="input !border-white/30 !bg-white/12 !text-white placeholder:text-white/75 focus:!border-brass focus:!bg-white/15"
           />
           <button
-            className="btn-primary shrink-0 !bg-volt hover:!bg-volt-light"
+            className="btn-primary shrink-0"
             disabled={state === "loading" || !acceptedPrivacy}
           >
             {state === "loading" ? "Enviando…" : "Unirme"}
           </button>
         </div>
 
-        <div className="flex items-start gap-2.5 text-xs text-white/85">
-          <input
-            id="footer-privacy-consent"
-            type="checkbox"
-            checked={acceptedPrivacy}
-            onChange={(e) => setAcceptedPrivacy(e.target.checked)}
-            className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer accent-volt"
-          />
-          <span className="leading-relaxed">
-            <label htmlFor="footer-privacy-consent" className="cursor-pointer">
-              Acepto la{" "}
-            </label>
-            <Link
-              href="/privacidad"
-              className="inline-block py-1 font-semibold underline underline-offset-4 hover:text-volt"
-            >
-              Política de Privacidad
-            </Link>{" "}
-            <label htmlFor="footer-privacy-consent" className="cursor-pointer">
-              para recibir novedades y precios de remate.
-            </label>
-          </span>
+        <div className="space-y-1 text-xs text-white/85">
+          <label
+            htmlFor="footer-privacy-consent"
+            className="flex min-h-11 cursor-pointer items-center gap-2.5"
+          >
+            <input
+              id="footer-privacy-consent"
+              type="checkbox"
+              checked={acceptedPrivacy}
+              onChange={(e) => setAcceptedPrivacy(e.target.checked)}
+              className="h-5 w-5 shrink-0 cursor-pointer accent-brass"
+            />
+            <span className="leading-relaxed">
+              Acepto la Política de Privacidad para recibir novedades y precios de remate.
+            </span>
+          </label>
+          <Link
+            href="/privacidad"
+            className="inline-flex min-h-11 items-center pl-7 font-semibold underline underline-offset-4 hover:text-brass"
+          >
+            Leer Política de Privacidad
+          </Link>
         </div>
       </form>
 
@@ -86,9 +86,9 @@ export function FooterNewsletterForm() {
         {state === "loading" && (
           <p className="mt-2 text-sm text-white/85">Enviando la suscripción…</p>
         )}
-        {state === "ok" && <p className="mt-2 text-sm text-volt">¡Gracias por suscribirte!</p>}
+        {state === "ok" && <p className="mt-2 text-sm text-brass">¡Gracias por suscribirte!</p>}
         {state === "demo" && (
-          <p className="mt-2 text-sm text-volt">
+          <p className="mt-2 text-sm text-brass">
             Suscripción disponible al conectar la base de datos.
           </p>
         )}

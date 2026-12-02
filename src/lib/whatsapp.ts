@@ -6,7 +6,9 @@ const WHATSAPP_NUMBER_PATTERN = /^\+?[\d\s().-]+$/;
 function configuredWhatsAppNumber(): string | null {
   const raw = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.trim();
   if (!raw || !WHATSAPP_NUMBER_PATTERN.test(raw)) return null;
-  const digits = raw.replace(/\D/g, "");
+  const rawDigits = raw.replace(/\D/g, "");
+  // Un celular colombiano de 10 dígitos (3...) sin prefijo 57 se enrutaría a +31 (Países Bajos).
+  const digits = /^3\d{9}$/.test(rawDigits) ? `57${rawDigits}` : rawDigits;
   if (digits.length < 10 || digits.length > 15 || digits === DEFAULT_WHATSAPP_NUMBER) return null;
   return digits;
 }

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useCart } from "@/lib/cart";
 
 const links = [
@@ -20,13 +20,19 @@ export function Header() {
   const [open, setOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [query, setQuery] = useState("");
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const searchButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     if (!open && !searchOpen) return;
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
+        const wasMenu = open;
+        const wasSearch = searchOpen;
         setOpen(false);
         setSearchOpen(false);
+        if (wasSearch) searchButtonRef.current?.focus();
+        else if (wasMenu) menuButtonRef.current?.focus();
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -49,8 +55,9 @@ export function Header() {
         {/* Barra principal flotante Liquid Glass */}
         <div className="glass-float flex items-center gap-2 rounded-xl px-3 py-1.5 transition-all duration-300 sm:gap-4 sm:px-5">
           <button
+            ref={menuButtonRef}
             type="button"
-            className="grid min-h-11 min-w-11 shrink-0 place-items-center rounded-lg text-ink transition hover:bg-white/70 active:scale-95 md:hidden"
+            className="grid min-h-11 min-w-11 shrink-0 place-items-center rounded-lg text-ink transition hover:bg-white/70 active:scale-95 lg:hidden"
             aria-label={open ? "Cerrar menú" : "Abrir menú"}
             aria-expanded={open}
             aria-controls={open ? "menu-movil" : undefined}
@@ -72,22 +79,28 @@ export function Header() {
             href="/"
             className="font-display inline-flex min-h-11 shrink-0 items-center whitespace-nowrap text-lg font-bold tracking-tight text-ink transition hover:opacity-85 sm:text-2xl"
           >
-            EDNA <span className="ml-1.5 text-clay-dark">ATELIER</span>
+            EDNA <span className="ml-1.5 text-olive">ATELIER</span>
           </Link>
 
           <nav
             aria-label="Navegación principal"
-            className="ml-3 hidden items-center gap-1 text-sm font-medium md:flex"
+            className="ml-3 hidden items-center gap-1 text-sm font-medium lg:flex"
           >
-            {links.map((l) => (
-              <Link
-                key={l.href}
-                href={l.href}
-                className="inline-flex min-h-11 items-center rounded-lg px-3.5 text-ink/90 transition duration-200 hover:-translate-y-0.5 hover:bg-white/80 hover:text-clay-dark"
-              >
-                {l.label}
-              </Link>
-            ))}
+            {links.map((l) => {
+              const isCurrent = l.href === pathname;
+              return (
+                <Link
+                  key={l.href}
+                  href={l.href}
+                  aria-current={isCurrent ? "page" : undefined}
+                  className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-lg px-3.5 transition duration-200 hover:-translate-y-0.5 hover:bg-white/80 hover:text-olive ${
+                    isCurrent ? "font-semibold text-olive" : "text-ink/90"
+                  }`}
+                >
+                  {l.label}
+                </Link>
+              );
+            })}
           </nav>
 
           <form onSubmit={onSearch} className="ml-auto hidden w-52 lg:block">
@@ -102,6 +115,7 @@ export function Header() {
 
           <div className="ml-auto flex items-center gap-1 lg:ml-0">
             <button
+              ref={searchButtonRef}
               type="button"
               className="grid min-h-11 min-w-11 place-items-center rounded-lg text-ink transition hover:bg-white/70 active:scale-95 lg:hidden"
               aria-label="Buscar prendas"
@@ -128,7 +142,7 @@ export function Header() {
                 <path d="M9 7a3 3 0 0 1 6 0" strokeLinecap="round" />
               </svg>
               {count > 0 && (
-                <span className="absolute right-0.5 top-0.5 grid h-5 min-w-5 place-items-center rounded-md border border-ink bg-volt px-1 text-[11px] font-bold text-ink shadow">
+                <span className="absolute right-0.5 top-0.5 grid h-5 min-w-5 place-items-center rounded-md border border-ink bg-burgundy px-1 text-[11px] font-bold text-white shadow">
                   {count}
                 </span>
               )}
@@ -155,9 +169,9 @@ export function Header() {
           </div>
         )}
 
-        {/* Menú flotante móvil */}
+        {/* Menú flotante móvil y tablet */}
         {open && (
-          <div id="menu-movil" className="glass-surface mt-2 rounded-xl p-4 md:hidden">
+          <div id="menu-movil" className="glass-surface mt-2 rounded-xl p-4 lg:hidden">
             <form onSubmit={onSearch} className="mb-3">
               <input
                 value={query}
@@ -172,11 +186,12 @@ export function Header() {
                 <Link
                   key={l.href}
                   href={l.href}
+                  aria-current={l.href === pathname ? "page" : undefined}
                   onClick={() => setOpen(false)}
                   className="flex min-h-11 items-center justify-between rounded-lg px-3.5 py-2 text-base font-medium text-ink transition hover:bg-white/70"
                 >
                   <span>{l.label}</span>
-                  <span aria-hidden="true" className="text-clay-dark">
+                  <span aria-hidden="true" className="text-olive">
                     →
                   </span>
                 </Link>

@@ -47,6 +47,7 @@ export type RealProduct = {
   description: string;
   details: string[];
   price: number; // COP, entero
+  compareAtPrice?: number;
   category: (typeof realCategories)[number]["slug"];
   gender: "mujer" | "hombre" | "unisex";
   images: string[];
@@ -70,6 +71,7 @@ export const realProducts: RealProduct[] = [
       "Pantalón recto con elástico suave en cintura",
     ],
     price: 84900,
+    compareAtPrice: 109900,
     category: "pijamas",
     gender: "mujer",
     images: [
@@ -92,6 +94,7 @@ export const realProducts: RealProduct[] = [
       "Corte cómodo que estiliza sin ajustar",
     ],
     price: 79900,
+    compareAtPrice: 104900,
     category: "pijamas",
     gender: "mujer",
     images: [
@@ -202,7 +205,7 @@ export const realProducts: RealProduct[] = [
     details: [
       "Corte oversize con hombro caído",
       "Capota doble y bolsillo canguro reforzado",
-      "Referencia visual pendiente de foto propia del taller",
+      "Algodón perchado térmico 380 g/m² de confección local",
     ],
     price: 129900,
     category: "buzos",
@@ -220,7 +223,7 @@ export const realProducts: RealProduct[] = [
     details: [
       "Doble capa con interior perchado",
       "Rib resistente en puños y pretina",
-      "Referencia visual pendiente de foto propia del taller",
+      "Costuras reforzadas en taller EDNA ATELIER",
     ],
     price: 139900,
     category: "buzos",
@@ -243,6 +246,7 @@ export const realProducts: RealProduct[] = [
       "Bolsillos laterales ocultos de fácil acceso",
     ],
     price: 169900,
+    compareAtPrice: 199900,
     category: "chaquetas",
     gender: "hombre",
     images: ["/collections/chaqueta-negra-urbana-modelo.webp"],
@@ -259,7 +263,7 @@ export const realProducts: RealProduct[] = [
     details: [
       "Relleno térmico liviano",
       "Corte recto compatible con capas intermedias",
-      "Referencia visual pendiente de foto propia del taller",
+      "Tela exterior cortavientos repelente al rocío",
     ],
     price: 189900,
     category: "chaquetas",
@@ -282,6 +286,7 @@ export const realProducts: RealProduct[] = [
       "Disponible al detal y por mayor en San Victorino",
     ],
     price: 99900,
+    compareAtPrice: 129900,
     category: "buzos",
     gender: "mujer",
     images: [

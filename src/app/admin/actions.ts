@@ -1,17 +1,18 @@
 "use server";
 
-import { eq, sql } from "drizzle-orm";
-import { revalidatePath, revalidateTag } from "next/cache";
+import { and, asc, eq, sql } from "drizzle-orm";
+import { revalidatePath, updateTag } from "next/cache";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db } from "@/db";
-import { adminAudit, orderItems, orders, products } from "@/db/schema";
+import { adminAudit, orderItems, orders, products, productVariants } from "@/db/schema";
 import {
   checkPassword,
   clearAdminCookie,
   isAdminConfigured,
   requireAdmin,
+  revokeCurrentAdminSession,
   setAdminCookie,
 } from "@/lib/admin-auth";
 import { ORDER_STATUSES, ORDER_TRANSITIONS } from "@/lib/format";
@@ -27,6 +28,12 @@ const stockSchema = z.object({
   stock: z.coerce.number().int().min(0).max(1_000_000),
 });
 
+const variantStockSchema = z.object({
+  productId: z.coerce.number().int().positive(),
+  size: z.string().trim().min(1).max(10),
+  stock: z.coerce.number().int().min(0).max(1_000_000),
+});
+
 type AuditEntry = {
   action: string;
   entityType: string;
@@ -34,6 +41,8 @@ type AuditEntry = {
   before: Record<string, unknown>;
   after: Record<string, unknown>;
 };
+
+class InvalidTransitionError extends Error {}
 
 /** La auditoría es best-effort: una base anterior sin `admin_audit` no debe revertir el cambio. */
 async function writeAdminAudit(entry: AuditEntry): Promise<void> {
@@ -68,6 +77,7 @@ export async function loginAction(formData: FormData) {
 }
 
 export async function logoutAction() {
+  await revokeCurrentAdminSession();
   await clearAdminCookie();
   redirect("/admin/login");
 }
@@ -80,8 +90,9 @@ export async function updateOrderStatus(formData: FormData) {
     id: formData.get("id"),
     status: formData.get("status"),
   });
-  if (!parsed.success) return;
+  if (!parsed.success) redirect("/admin?error=invalid_input");
 
+  let errorCode: string | null = null;
   try {
     let releasedStock = false;
     let audit: AuditEntry | null = null;
@@ -99,7 +110,7 @@ export async function updateOrderStatus(formData: FormData) {
 
       const currentStatus = ORDER_STATUSES.find((status) => status === current.status);
       if (!currentStatus || !ORDER_TRANSITIONS[currentStatus].includes(parsed.data.status)) {
-        throw new Error("Transición de estado no permitida");
+        throw new InvalidTransitionError("Transición de estado no permitida");
       }
 
       // Pedidos históricos sin reserva no descontaron stock: no deben reponerlo.
@@ -108,17 +119,40 @@ export async function updateOrderStatus(formData: FormData) {
         current.reservationExpiresAt
       ) {
         const lines = await tx
-          .select({ productId: orderItems.productId, quantity: orderItems.quantity })
+          .select({
+            productId: orderItems.productId,
+            size: orderItems.size,
+            quantity: orderItems.quantity,
+          })
           .from(orderItems)
           .where(eq(orderItems.orderId, current.id));
 
         const unitsByProduct = new Map<number, number>();
+        const unitsByVariant = new Map<string, { productId: number; size: string; quantity: number }>();
+
         for (const line of lines) {
           if (line.productId === null) continue;
           unitsByProduct.set(
             line.productId,
             (unitsByProduct.get(line.productId) ?? 0) + line.quantity,
           );
+          const vKey = `${line.productId}::${line.size}`;
+          const prev = unitsByVariant.get(vKey);
+          unitsByVariant.set(vKey, {
+            productId: line.productId,
+            size: line.size,
+            quantity: (prev?.quantity ?? 0) + line.quantity,
+          });
+        }
+
+        const sortedVariants = [...unitsByVariant.values()].sort(
+          (a, b) => a.productId - b.productId || a.size.localeCompare(b.size),
+        );
+        for (const v of sortedVariants) {
+          await tx
+            .update(productVariants)
+            .set({ stock: sql`${productVariants.stock} + ${v.quantity}` })
+            .where(and(eq(productVariants.productId, v.productId), eq(productVariants.size, v.size)));
         }
 
         const sortedUpdates = [...unitsByProduct.entries()].sort((a, b) => a[0] - b[0]);
@@ -147,13 +181,16 @@ export async function updateOrderStatus(formData: FormData) {
     if (audit) await writeAdminAudit(audit);
     revalidatePath("/admin");
     if (releasedStock) {
-      revalidateTag("catalog", "max");
+      updateTag("catalog");
       revalidatePath("/tienda");
       revalidatePath("/");
+      revalidatePath("/producto", "layout");
     }
   } catch (err) {
     console.error("updateOrderStatus error", err);
+    errorCode = err instanceof InvalidTransitionError ? "invalid_transition" : "save_failed";
   }
+  if (errorCode) redirect(`/admin?error=${errorCode}`);
 }
 
 export async function updateProductStock(formData: FormData) {
@@ -161,14 +198,15 @@ export async function updateProductStock(formData: FormData) {
   if (!db) return;
 
   const rawStock = formData.get("stock");
-  if (typeof rawStock !== "string" || rawStock.trim() === "") return;
+  if (typeof rawStock !== "string" || rawStock.trim() === "") redirect("/admin?error=invalid_input");
 
   const parsed = stockSchema.safeParse({
     id: formData.get("id"),
     stock: rawStock,
   });
-  if (!parsed.success) return;
+  if (!parsed.success) redirect("/admin?error=invalid_input");
 
+  let errorCode: string | null = null;
   try {
     let audit: AuditEntry | null = null;
     await db.transaction(async (tx) => {
@@ -192,11 +230,95 @@ export async function updateProductStock(formData: FormData) {
       };
     });
     if (audit) await writeAdminAudit(audit);
-    revalidateTag("catalog", "max");
+    updateTag("catalog");
     revalidatePath("/admin");
     revalidatePath("/tienda");
     revalidatePath("/");
+    revalidatePath("/producto", "layout");
   } catch (err) {
     console.error("updateProductStock error", err);
+    errorCode = "save_failed";
   }
+  if (errorCode) redirect(`/admin?error=${errorCode}`);
+}
+
+export async function updateVariantStock(formData: FormData) {
+  await requireAdmin();
+  if (!db) return;
+
+  const rawStock = formData.get("stock");
+  if (typeof rawStock !== "string" || rawStock.trim() === "") redirect("/admin?error=invalid_input");
+
+  const parsed = variantStockSchema.safeParse({
+    productId: formData.get("productId"),
+    size: formData.get("size"),
+    stock: rawStock,
+  });
+  if (!parsed.success) redirect("/admin?error=invalid_input");
+
+  let errorCode: string | null = null;
+  try {
+    let audit: AuditEntry | null = null;
+    await db.transaction(async (tx) => {
+      const [productRow] = await tx
+        .select({ id: products.id, sizes: products.sizes, stock: products.stock })
+        .from(products)
+        .where(eq(products.id, parsed.data.productId))
+        .for("update");
+      if (!productRow || !productRow.sizes.includes(parsed.data.size)) {
+        throw new Error("Talla o producto no válido");
+      }
+
+      const existingVariants = await tx
+        .select()
+        .from(productVariants)
+        .where(eq(productVariants.productId, productRow.id))
+        .orderBy(asc(productVariants.id))
+        .for("update");
+
+      const currentVariant = existingVariants.find((v) => v.size === parsed.data.size);
+      const beforeStock = currentVariant?.stock ?? 0;
+
+      if (currentVariant) {
+        await tx
+          .update(productVariants)
+          .set({ stock: parsed.data.stock })
+          .where(eq(productVariants.id, currentVariant.id));
+      } else {
+        await tx.insert(productVariants).values({
+          productId: productRow.id,
+          size: parsed.data.size,
+          stock: parsed.data.stock,
+        });
+      }
+
+      const nextTotalStock = existingVariants
+        .filter((v) => v.size !== parsed.data.size)
+        .reduce((sum, v) => sum + v.stock, parsed.data.stock);
+
+      await tx
+        .update(products)
+        .set({ stock: nextTotalStock })
+        .where(eq(products.id, productRow.id));
+
+      audit = {
+        action: "update_variant_stock",
+        entityType: "product_variant",
+        entityId: productRow.id,
+        before: { size: parsed.data.size, stock: beforeStock, totalStock: productRow.stock },
+        after: { size: parsed.data.size, stock: parsed.data.stock, totalStock: nextTotalStock },
+      };
+    });
+
+    if (audit) await writeAdminAudit(audit);
+    updateTag("catalog");
+    revalidatePath("/admin");
+    revalidatePath("/tienda");
+    revalidatePath("/");
+    revalidatePath("/producto", "layout");
+  } catch (err) {
+    console.error("updateVariantStock error", err);
+    errorCode = "save_failed";
+  }
+  if (errorCode) redirect(`/admin?error=${errorCode}`);
 }

@@ -1,7 +1,7 @@
 ---
 description: Guardián de lógica de Cobijo. Audita pedidos, stock, precios, idempotencia, admin y PII sin editar archivos.
 mode: subagent
-color: "#d8ff3e"
+color: "#712b3b"
 permissions:
   - action: "*"
     resource: "*"

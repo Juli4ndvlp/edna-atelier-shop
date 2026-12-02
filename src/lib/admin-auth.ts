@@ -1,11 +1,15 @@
 import "server-only";
 import { createHash, createHmac, randomBytes, timingSafeEqual } from "crypto";
+import { and, eq, gt, sql } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { db } from "@/db";
+import { rateLimitBuckets } from "@/db/schema";
 
 const isProd = process.env.NODE_ENV === "production";
 const COOKIE = isProd ? "__Host-edna_atelier_admin" : "edna_atelier_admin";
 const SESSION_TTL_MS = 1000 * 60 * 60 * 8;
+const REVOKED_KEY_PREFIX = "revoked-admin:";
 const REJECTED_PRODUCTION_PASSWORDS = new Set(["CambiaEstaClaveSeguraEdna2026!"]);
 
 function adminPassword(): string | null {
@@ -18,6 +22,10 @@ function adminPassword(): string | null {
   }
   if (!isProd) return "edna-dev-local";
   return null;
+}
+
+function passwordVersion(password: string): string {
+  return createHash("sha256").update(`edna-pwv:${password}`).digest("hex").slice(0, 16);
 }
 
 function sessionSecret(): string | null {
@@ -36,13 +44,59 @@ function signPayload(payloadB64: string, secret: string): string {
   return createHmac("sha256", secret).update(payloadB64).digest("base64url");
 }
 
+type SessionPayload = {
+  iat?: number;
+  exp?: number;
+  nonce?: string;
+  pwv?: string;
+};
+
+function verifySessionCookie(
+  value: string | undefined,
+  secret: string,
+  expectedPwVersion: string,
+): SessionPayload | null {
+  if (!value) return null;
+  const parts = value.split(".");
+  if (parts.length !== 2) return null;
+  const [payloadB64, sig] = parts;
+  if (!payloadB64 || !sig) return null;
+
+  const expectedSig = signPayload(payloadB64, secret);
+  const a = Buffer.from(sig);
+  const b = Buffer.from(expectedSig);
+  if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
+
+  try {
+    const parsed = JSON.parse(Buffer.from(payloadB64, "base64url").toString("utf8")) as SessionPayload;
+    if (
+      typeof parsed.exp !== "number" ||
+      parsed.exp <= Date.now() ||
+      typeof parsed.nonce !== "string" ||
+      !/^[a-f0-9]{24}$/.test(parsed.nonce) ||
+      typeof parsed.pwv !== "string" ||
+      parsed.pwv.length !== expectedPwVersion.length
+    ) {
+      return null;
+    }
+    if (!timingSafeEqual(Buffer.from(parsed.pwv), Buffer.from(expectedPwVersion))) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
 function createSessionToken(): string | null {
   const secret = sessionSecret();
-  if (!secret) return null;
+  const pw = adminPassword();
+  if (!secret || !pw) return null;
   const payload = JSON.stringify({
     iat: Date.now(),
     exp: Date.now() + SESSION_TTL_MS,
     nonce: randomBytes(12).toString("hex"),
+    pwv: passwordVersion(pw),
   });
   const payloadB64 = Buffer.from(payload).toString("base64url");
   const sig = signPayload(payloadB64, secret);
@@ -74,6 +128,31 @@ export async function setAdminCookie() {
   });
 }
 
+export async function revokeCurrentAdminSession(): Promise<void> {
+  const secret = sessionSecret();
+  const pw = adminPassword();
+  if (!secret || !pw || !db) return;
+  const jar = await cookies();
+  const parsed = verifySessionCookie(jar.get(COOKIE)?.value, secret, passwordVersion(pw));
+  if (!parsed?.nonce || !parsed.exp) return;
+
+  try {
+    await db
+      .insert(rateLimitBuckets)
+      .values({
+        key: `${REVOKED_KEY_PREFIX}${parsed.nonce}`,
+        count: 1,
+        resetAt: new Date(parsed.exp),
+      })
+      .onConflictDoUpdate({
+        target: rateLimitBuckets.key,
+        set: { count: 1, resetAt: new Date(parsed.exp) },
+      });
+  } catch (err) {
+    console.error("admin session revocation failed", err);
+  }
+}
+
 export async function clearAdminCookie() {
   const jar = await cookies();
   jar.set(COOKIE, "", {
@@ -87,28 +166,30 @@ export async function clearAdminCookie() {
 
 export async function isAdmin(): Promise<boolean> {
   const secret = sessionSecret();
-  if (!secret) return false;
+  const pw = adminPassword();
+  if (!secret || !pw) return false;
   const jar = await cookies();
-  const value = jar.get(COOKIE)?.value;
-  if (!value) return false;
-  const parts = value.split(".");
-  if (parts.length !== 2) return false;
-  const [payloadB64, sig] = parts;
-  if (!payloadB64 || !sig) return false;
+  const parsed = verifySessionCookie(jar.get(COOKIE)?.value, secret, passwordVersion(pw));
+  if (!parsed?.nonce) return false;
 
-  const expectedSig = signPayload(payloadB64, secret);
-  const a = Buffer.from(sig);
-  const b = Buffer.from(expectedSig);
-  if (a.length !== b.length || !timingSafeEqual(a, b)) return false;
-
-  try {
-    const parsed = JSON.parse(Buffer.from(payloadB64, "base64url").toString("utf8")) as {
-      exp?: number;
-    };
-    return typeof parsed.exp === "number" && parsed.exp > Date.now();
-  } catch {
-    return false;
+  if (db) {
+    try {
+      const [revoked] = await db
+        .select({ key: rateLimitBuckets.key })
+        .from(rateLimitBuckets)
+        .where(
+          and(
+            eq(rateLimitBuckets.key, `${REVOKED_KEY_PREFIX}${parsed.nonce}`),
+            gt(rateLimitBuckets.resetAt, sql`now()`),
+          ),
+        )
+        .limit(1);
+      if (revoked) return false;
+    } catch {
+      // Si la tabla de rate limit aún no existe en entorno local, conserva validación HMAC + pwv.
+    }
   }
+  return true;
 }
 
 export async function requireAdmin() {

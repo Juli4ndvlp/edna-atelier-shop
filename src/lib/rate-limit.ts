@@ -73,6 +73,16 @@ export async function checkRateLimit(
   return checkLocalRateLimit(key, limit, windowMs);
 }
 
+export function isTrustedClientIpHeaderConfigured(): boolean {
+  const configuredHeader = process.env.TRUSTED_CLIENT_IP_HEADER?.trim().toLowerCase();
+  if (!configuredHeader) return process.env.NODE_ENV !== "production";
+  return (
+    configuredHeader === "x-real-ip" ||
+    configuredHeader === "x-forwarded-for" ||
+    configuredHeader === "x-nf-client-connection-ip"
+  );
+}
+
 export function getClientIpFromHeaders(headers: Headers): string | null {
   const configuredHeader = process.env.TRUSTED_CLIENT_IP_HEADER?.trim().toLowerCase();
   const isProd = process.env.NODE_ENV === "production";

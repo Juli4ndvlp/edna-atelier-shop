@@ -4,7 +4,7 @@ export default function NotFound() {
   return (
     <div className="mx-auto max-w-xl px-4 py-20 text-center sm:px-6">
       <div className="glass-surface rounded-xl p-8 sm:p-10">
-        <p className="glass-pill inline-block rounded-md px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-clay-dark">
+        <p className="glass-pill inline-block rounded-md px-3.5 py-1 text-xs font-semibold uppercase tracking-[0.18em] text-olive">
           Error 404 · Prenda
         </p>
         <h1 className="font-display mt-4 text-3xl font-bold text-ink sm:text-4xl">

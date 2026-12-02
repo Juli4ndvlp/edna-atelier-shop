@@ -29,6 +29,7 @@ export function CookieBanner() {
 
   useEffect(() => {
     function restorePreferences() {
+      previousFocusRef.current = document.activeElement as HTMLElement | null;
       const saved = readSavedConsent();
       setAnalytics(saved?.analytics ?? false);
       setMarketing(saved?.marketing ?? false);
@@ -40,13 +41,11 @@ export function CookieBanner() {
   }, []);
 
   useEffect(() => {
-    if (!visible) return;
-    previousFocusRef.current = document.activeElement as HTMLElement | null;
-    dialogRef.current?.focus();
-    return () => {
+    if (!visible && previousFocusRef.current) {
       const previous = previousFocusRef.current;
-      if (previous?.isConnected && previous !== document.body) previous.focus();
-    };
+      previousFocusRef.current = null;
+      if (previous.isConnected && previous !== document.body) previous.focus();
+    }
   }, [visible]);
 
   useEffect(() => {
@@ -84,7 +83,7 @@ export function CookieBanner() {
     >
       <div className="flex items-start justify-between gap-3">
         <p className="font-display text-lg font-bold text-ink">Tu privacidad en EDNA ATELIER</p>
-        <span className="glass-pill rounded-md px-2.5 py-0.5 text-[11px] font-semibold text-clay-dark">
+        <span className="glass-pill rounded-md px-2.5 py-0.5 text-[11px] font-semibold text-olive">
           Cookies
         </span>
       </div>
@@ -92,11 +91,11 @@ export function CookieBanner() {
       <p id="cookie-banner-description" className="mt-2 text-sm leading-relaxed text-ink/85">
         Usamos almacenamiento técnico esencial para tu carrito de compras. Puedes aceptar todas o
         quedarte solo con las necesarias. Consulta nuestra{" "}
-        <Link href="/cookies" className="font-semibold underline underline-offset-4 hover:text-clay-dark">
+        <Link href="/cookies" className="font-semibold underline underline-offset-4 hover:text-olive">
           Política de Cookies
         </Link>{" "}
         y{" "}
-        <Link href="/privacidad" className="font-semibold underline underline-offset-4 hover:text-clay-dark">
+        <Link href="/privacidad" className="font-semibold underline underline-offset-4 hover:text-olive">
           Privacidad
         </Link>
         .
@@ -106,7 +105,7 @@ export function CookieBanner() {
         <div className="mt-3 space-y-2 rounded-lg border border-ink/15 bg-white/75 p-3 text-sm">
           <div className="flex items-center justify-between">
             <span className="font-medium text-ink">Esenciales (carrito y seguridad)</span>
-            <span className="text-xs font-semibold text-clay-dark">Siempre activas</span>
+            <span className="text-xs font-semibold text-olive">Siempre activas</span>
           </div>
           <label className="flex min-h-11 cursor-pointer items-center justify-between gap-2">
             <span className="text-ink/85">Analítica y rendimiento</span>
@@ -115,7 +114,7 @@ export function CookieBanner() {
               type="checkbox"
               checked={analytics}
               onChange={(e) => setAnalytics(e.target.checked)}
-              className="h-5 w-5 accent-clay-dark"
+              className="h-5 w-5 accent-olive"
             />
           </label>
           <label className="flex min-h-11 cursor-pointer items-center justify-between gap-2">
@@ -124,7 +123,7 @@ export function CookieBanner() {
               type="checkbox"
               checked={marketing}
               onChange={(e) => setMarketing(e.target.checked)}
-              className="h-5 w-5 accent-clay-dark"
+              className="h-5 w-5 accent-olive"
             />
           </label>
         </div>
@@ -157,9 +156,12 @@ export function CookieBanner() {
             </button>
             <button
               type="button"
-              onClick={() => setConfiguring(true)}
+              onClick={() => {
+                previousFocusRef.current = document.activeElement as HTMLElement | null;
+                setConfiguring(true);
+              }}
               data-cookie-configure
-              className="min-h-11 px-3 text-sm font-semibold text-ink underline underline-offset-4 hover:text-clay-dark"
+              className="min-h-11 px-3 text-sm font-semibold text-ink underline underline-offset-4 hover:text-olive"
             >
               Configurar
             </button>
