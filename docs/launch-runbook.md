@@ -68,19 +68,30 @@ si la cabecera falta o es inválida.
 
 ## 4. Cron de expiración
 
-En GitHub, **Settings → Secrets and variables → Actions**:
+La ejecución periódica vive en Netlify: `netlify/functions/expire-orders.mjs` es
+una Scheduled Function que corre cada 15 minutos, toma `CRON_SECRET` y la URL
+pública del propio panel y llama a `/api/cron/expire-orders`. No requiere
+secretos en GitHub ni un servicio externo.
 
-- `COBIJO_CRON_URL`: `https://edna-atelier-shop.netlify.app/api/cron/expire-orders`
-- `COBIJO_CRON_SECRET`: el mismo valor que `CRON_SECRET` de Netlify.
+Requisitos en **Site configuration → Environment variables**:
 
-El workflow `.github/workflows/expire-orders.yml` corre cada 15 minutos y valida
-la respuesta JSON `ok: true`. No marcar completo hasta ver una ejecución real en
-la pestaña **Actions**.
+- `CRON_SECRET` (32+ caracteres, independiente de `ADMIN_SESSION_SECRET`).
+- `NEXT_PUBLIC_SITE_URL` con el dominio HTTPS canónico.
+
+Verificar en **Logs → Functions → expire-orders** que la primera ejecución
+programada devuelve `expire-orders 200: {"ok":true,...}`. No marcar completo
+hasta verla.
+
+`.github/workflows/expire-orders.yml` queda como disparo manual de respaldo
+(`workflow_dispatch`) y solo necesita `COBIJO_CRON_URL` y `COBIJO_CRON_SECRET`
+si se usa.
 
 ## 5. Verificación tras el deploy
 
 1. `GET /api/health` → HTTP 200 y
-   `{"ok":true,"mode":"database","siteUrlConfigured":true,"whatsappConfigured":true}`.
+   `{"ok":true,"mode":"database","siteUrlConfigured":true,"whatsappConfigured":true,"clientIpHeaderConfigured":true,"adminConfigured":true,"cronConfigured":true}`.
+   Si falta cualquiera de las tres últimas, el deploy responde 503
+   `env-unconfigured` a propósito.
 2. `/` y `/tienda` muestran las 12 prendas reales, nunca datos semilla. Si la DB
    falla, debe verse un error visible, no catálogo de demostración.
 3. `/checkout`, `/privacidad`, `/cookies`, `/terminos` responden 200.

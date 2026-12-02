@@ -1,8 +1,9 @@
 name: Expirar pedidos reservados
 
 on:
-  schedule:
-    - cron: "*/15 * * * *"
+  # La ejecucion periodica la hace la Scheduled Function de Netlify
+  # (netlify/functions/expire-orders.mjs), que usa el mismo CRON_SECRET del sitio.
+  # Este workflow queda como disparo manual de respaldo.
   workflow_dispatch:
 
 permissions: {}
