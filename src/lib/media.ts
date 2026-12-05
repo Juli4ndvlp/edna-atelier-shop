@@ -29,22 +29,22 @@ const PRODUCT_VIDEO_BY_SLUG: Record<string, { src: string; poster: string; alt: 
   "pijama-satin-botanica-azul": {
     src: "/videos/trio-pijamas-lookbook.mp4",
     poster: "/collections/trio-pijamas-atelier.webp",
-    alt: "Lookbook en movimiento de la Pijama Satén Botánica Azul en EDNA ATELIER",
+    alt: "Lookbook en movimiento de la Pijama Satín Botánica Azul en EDNA ATELIER",
   },
   "pijama-rayas-coral": {
     src: "/videos/pijama-naranja-rayas.mp4",
     poster: "/collections/pijama-botanica-coral-modelo.webp",
-    alt: "Video con modelo de la Pijama Satén Rayas Coral",
+    alt: "Video con modelo de la Pijama Satín Rayas Coral",
   },
   "pijama-satin-encaje": {
     src: "/videos/lookbook-atelier-edna.mp4",
     poster: "/collections/duo-pijamas-atelier.webp",
-    alt: "Pasarela de Pijama Satén y Encaje EDNA ATELIER",
+    alt: "Pasarela de Pijama Satín y Encaje EDNA ATELIER",
   },
   "pijama-camisera-lavanda": {
     src: "/videos/pijama-blanca-rosas.mp4",
     poster: "/collections/pijama-botanica-lavanda-modelo.webp",
-    alt: "Video detalle de la Pijama Camisera Lavanda",
+    alt: "Video con modelo de la Pijama Camisera Lavanda",
   },
   "pijama-algodon-botanica-verde": {
     src: "/videos/coleccion-completa-edna.mp4",
@@ -83,7 +83,7 @@ export const LOOKBOOK_VIDEOS: LookbookVideo[] = [
     id: "coleccion-completa",
     tag: "Colección Atelier",
     title: "Cápsula Completa Bogotá",
-    subtitle: "Pijamas botánicas, satén y conjuntos perchados hechos en nuestro taller.",
+    subtitle: "Pijamas botánicas, satín y conjuntos perchados hechos en nuestro taller.",
     src: "/videos/coleccion-completa-edna.mp4",
     poster: "/collections/duo-pijamas-atelier.webp",
     href: "/tienda",
@@ -92,7 +92,7 @@ export const LOOKBOOK_VIDEOS: LookbookVideo[] = [
   {
     id: "trio-pijamas",
     tag: "Línea Pijamas",
-    title: "Satén & Botánica en Movimiento",
+    title: "Satín & Botánica en Movimiento",
     subtitle: "Caída ligera y acabados de taller listos para pedido por WhatsApp.",
     src: "/videos/trio-pijamas-lookbook.mp4",
     poster: "/collections/trio-pijamas-atelier.webp",
@@ -121,25 +121,50 @@ export const LOOKBOOK_VIDEOS: LookbookVideo[] = [
   },
 ];
 
-export function resolveProductMedia(
-  product: { slug?: string; name: string; images: string[]; media?: MediaItem[] },
-): MediaItem[] {
-  if (product.media && product.media.length > 0) return product.media;
-  const imageItems: MediaItem[] = product.images.map((src, index) => ({
-    kind: "image" as const,
-    src,
-    alt: index === 0 ? `${product.name} · EDNA ATELIER` : `${product.name} detalle ${index + 1}`,
-    role: index === 0 ? "model" : "garment",
-  }));
+export function getProductVideo(slug: string) {
+  return PRODUCT_VIDEO_BY_SLUG[slug];
+}
 
-  const video = product.slug ? PRODUCT_VIDEO_BY_SLUG[product.slug] : undefined;
+type ProductForMedia = {
+  slug?: string;
+  name: string;
+  images: string[];
+  media?: MediaItem[];
+};
+
+function cleanAlt(value: string): string {
+  return value.replace(/\s+/g, " ").trim();
+}
+
+function defaultImageAlts(name: string): string[] {
+  return [
+    cleanAlt(`${name} - vista principal`),
+    cleanAlt(`${name} - detalle de tela y confección`),
+    cleanAlt(`${name} - vista de la prenda puesta`),
+  ];
+}
+
+export function resolveProductMedia(product: ProductForMedia): MediaItem[] {
+  if (product.media && product.media.length > 0) return product.media;
+
+  const defaultAlts = defaultImageAlts(product.name);
+  const imageItems: MediaItem[] = product.images
+    .filter(Boolean)
+    .map((src, index) => ({
+      kind: "image" as const,
+      src,
+      alt: defaultAlts[index] ?? cleanAlt(`${product.name} - vista ${index + 1}`),
+      role: index === 0 ? ("model" as const) : ("garment" as const),
+    }));
+
+  const video = product.slug ? getProductVideo(product.slug) : undefined;
   if (!video) return imageItems;
 
   const videoItem: MediaItem = {
     kind: "video",
     src: video.src,
-    poster: video.poster || product.images[0] || "",
-    alt: video.alt,
+    poster: video.poster || product.images[0] || "/placeholder.svg",
+    alt: cleanAlt(video.alt),
     role: "model",
   };
 
@@ -152,5 +177,5 @@ export function getPrimaryImage(product: { images: string[]; media?: MediaItem[]
   if (firstMedia) {
     return firstMedia.kind === "video" ? firstMedia.poster : firstMedia.src;
   }
-  return product.images[0] ?? "";
+  return product.images[0] ?? "/placeholder.svg";
 }

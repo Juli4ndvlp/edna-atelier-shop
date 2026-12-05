@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { headers } from "next/headers";
+import { Fraunces, IBM_Plex_Mono, Inter } from "next/font/google";
 import { CookieBanner } from "@/components/CookieBanner";
 import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { Footer } from "@/components/Footer";
@@ -8,6 +9,27 @@ import { Header } from "@/components/Header";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
 import { SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE, getSiteUrl } from "@/lib/site";
 import "./globals.css";
+
+const displayFont = Fraunces({
+  subsets: ["latin"],
+  variable: "--font-display",
+  display: "swap",
+  weight: ["400", "500", "600", "700"],
+});
+
+const bodyFont = Inter({
+  subsets: ["latin"],
+  variable: "--font-body",
+  display: "swap",
+  weight: ["400", "500", "600", "700"],
+});
+
+const monoFont = IBM_Plex_Mono({
+  subsets: ["latin"],
+  variable: "--font-mono",
+  display: "swap",
+  weight: ["400", "500"],
+});
 
 const siteUrl = getSiteUrl();
 
@@ -25,16 +47,17 @@ export const metadata: Metadata = {
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
+  alternates: { canonical: siteUrl },
   keywords: [
     "EDNA ATELIER",
     "pijamas Bogotá",
     "buzos San Victorino",
     "remates San Victorino",
     "pijamas al por mayor Bogotá",
-    "buzos perchados Bogotá",
     "chaquetas Bogotá",
+    "buzos perchados Bogotá",
     "taller de confección San Victorino",
-    "pijamas en satén Colombia",
+    "pijamas en satín Colombia",
     "ropa cómoda Bogotá",
   ],
   robots: {
@@ -53,12 +76,16 @@ export const metadata: Metadata = {
     siteName: SITE_NAME,
     title: `${SITE_NAME} · ${SITE_TAGLINE}`,
     description: SITE_DESCRIPTION,
+    url: siteUrl,
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: `${SITE_NAME} - ${SITE_TAGLINE}` }],
   },
   twitter: {
     card: "summary_large_image",
     title: `${SITE_NAME} · ${SITE_TAGLINE}`,
     description: SITE_DESCRIPTION,
+    images: ["/twitter-image"],
   },
+  category: "fashion",
 };
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
@@ -70,7 +97,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const measurementId = /^G-[A-Z0-9]+$/.test(rawMeasurementId) ? rawMeasurementId : "";
 
   return (
-    <html lang="es-CO" data-scroll-behavior="smooth">
+    <html lang="es-CO" data-scroll-behavior="smooth" className={`${displayFont.variable} ${bodyFont.variable} ${monoFont.variable}`}>
       {/* ColorZilla (y extensiones similares) inyectan atributos en <body> antes de la hidratación. */}
       <body className="flex min-h-screen flex-col" suppressHydrationWarning>
         <a
@@ -88,9 +115,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <Footer />
             <WhatsAppButton />
             <CookieBanner />
-            {measurementId ? (
-              <GoogleAnalytics measurementId={measurementId} nonce={nonce} />
-            ) : null}
+            {measurementId && <GoogleAnalytics measurementId={measurementId} nonce={nonce} />}
           </>
         )}
       </body>

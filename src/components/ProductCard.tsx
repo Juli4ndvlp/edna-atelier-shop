@@ -24,7 +24,7 @@ export function ProductCard({
       <div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-surface-muted">
         <Image
           src={primaryImage}
-          alt={`${product.name} · EDNA ATELIER Bogotá`}
+          alt={`${product.name} - ${product.categoryName} EDNA ATELIER Bogotá`}
           fill
           priority={priority}
           fetchPriority={priority ? "high" : undefined}
@@ -34,7 +34,7 @@ export function ProductCard({
         {secondaryImage && (
           <Image
             src={secondaryImage}
-            alt=""
+            alt="" aria-hidden="true"
             fill
             loading="lazy"
             sizes="(max-width: 1024px) 31vw, 24vw"

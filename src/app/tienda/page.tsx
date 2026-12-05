@@ -24,7 +24,7 @@ export async function generateMetadata({
   const categoryExists = Boolean(categoryItem);
 
   const label = q
-    ? `Buscar “${q}”`
+    ? `Buscar "${q}"`
     : sale
       ? categoryItem
         ? `Remates de ${categoryItem.name} en San Victorino`
@@ -111,7 +111,7 @@ export default async function ShopPage({
   const activeCat = categories.find((c) => c.slug === filters.category);
   const hasActiveFilters = Boolean(filters.category || filters.gender || filters.q || filters.sale || filters.sort);
   const title = filters.q
-    ? `Resultados para “${filters.q}”`
+    ? `Resultados para "${filters.q}"`
     : filters.sale
       ? "Remates San Victorino"
       : (activeCat?.name ?? "Catálogo EDNA ATELIER");
@@ -225,8 +225,8 @@ export default async function ShopPage({
             {[
               ["", "Destacados"],
               ["novedades", "Novedades"],
-              ["precio-asc", "Precio ↑"],
-              ["precio-desc", "Precio ↓"],
+              ["precio-asc", "Precio: menor a mayor"],
+              ["precio-desc", "Precio: mayor a menor"],
             ].map(([v, l]) => (
               <Link
                 key={v}

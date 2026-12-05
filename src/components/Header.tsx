@@ -107,7 +107,7 @@ export function Header() {
             <input
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Buscar pijama, buzo…"
+              placeholder="Buscar pijama, buzo..."
               className="input !min-h-11 !rounded-lg !border-white/80 !bg-white/70 !py-1.5 !text-sm focus:!bg-white"
               aria-label="Buscar prendas"
             />
@@ -157,7 +157,7 @@ export function Header() {
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Buscar pijamas, buzos, remates…"
+                placeholder="Buscar pijamas, buzos, remates..."
                 className="input min-w-0 flex-1 !rounded-lg"
                 aria-label="Buscar prendas"
                 autoFocus
@@ -176,7 +176,7 @@ export function Header() {
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Buscar pijamas, buzos, chaquetas…"
+                placeholder="Buscar pijamas, buzos, chaquetas..."
                 className="input !rounded-lg"
                 aria-label="Buscar prendas"
               />

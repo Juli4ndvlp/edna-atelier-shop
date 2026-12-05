@@ -37,7 +37,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
       url: canonical,
       type: "website",
       images: primaryImage
-        ? [{ url: primaryImage, alt: p.name }]
+        ? [{ url: primaryImage, alt: `${p.name} - ${p.categoryName} EDNA ATELIER Bogotá` }]
         : undefined,
     },
     twitter: {
@@ -151,7 +151,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
         <Gallery
           images={product.images}
           media={resolveProductMedia(product)}
-          alt={`${product.name} · EDNA ATELIER`}
+          alt={`${product.name} - ${product.categoryName} EDNA ATELIER Bogotá`}
         />
 
         <div className="lg:py-2">
@@ -206,7 +206,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
               🚚 Envío gratis desde $ 180.000
             </div>
             <div className="glass-card rounded-xl p-4 text-ink">
-              • Despacho Bogotá / San Victorino y nacional
+              📍 Despacho Bogotá / San Victorino y nacional
             </div>
           </div>
         </div>

@@ -4,9 +4,13 @@ export const SITE_TAGLINE = "Pijamas, Buzos y Chaquetas desde nuestro taller en 
 export const SITE_DESCRIPTION =
   "EDNA ATELIER · Taller de confección y venta de pijamas, buzos, hoodies y chaquetas en Bogotá y San Victorino. Remates de temporada, pedidos al detal y al por mayor por WhatsApp con envíos en Bogotá y toda Colombia.";
 
+export const STORE_PHONE_E164 = "+573042570865";
 export const CONTACT_EMAIL = "contacto@ednaatelier.com";
 export const STORE_CITY = "Bogotá, D.C.";
 export const STORE_DISTRICT = "Sector San Victorino · Centro de Bogotá";
+export const STORE_COUNTRY = "CO";
+export const STORE_COORDINATES = { lat: 4.60183, lng: -74.08087 } as const;
+export const SUPPORT_HOURS = "Lunes a sábado, 8:00 a. m. a 6:00 p. m. (hora Colombia)";
 
 const FALLBACK_SITE_URL = "https://edna-atelier-shop.netlify.app";
 
@@ -33,4 +37,8 @@ export function parseSiteUrl(raw?: string): string | null {
 
 export function getSiteUrl(): string {
   return parseSiteUrl(process.env.NEXT_PUBLIC_SITE_URL) ?? FALLBACK_SITE_URL;
+}
+
+export function absoluteUrl(path: string): string {
+  return `${getSiteUrl()}${path.startsWith("/") ? path : `/${path}`}`;
 }

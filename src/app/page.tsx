@@ -7,7 +7,15 @@ import { ProductCard } from "@/components/ProductCard";
 import { getCategories, getFeaturedProducts, getNewProducts } from "@/lib/catalog";
 import { formatPrice } from "@/lib/format";
 import { LOOKBOOK_VIDEOS } from "@/lib/media";
-import { CONTACT_EMAIL, SITE_DESCRIPTION, SITE_NAME, getSiteUrl } from "@/lib/site";
+import { AutoPlayVideo } from "@/components/AutoPlayVideo";
+import {
+  absoluteUrl,
+  CONTACT_EMAIL,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  STORE_PHONE_E164,
+  getSiteUrl,
+} from "@/lib/site";
 import { buildSafeWhatsAppUrl, formatWholesaleWhatsAppMessage } from "@/lib/whatsapp";
 
 export const dynamic = "force-dynamic";
@@ -16,11 +24,23 @@ export const metadata: Metadata = {
   title: `${SITE_NAME} · Pijamas, Buzos y Remates en Bogotá (San Victorino)`,
   description: SITE_DESCRIPTION,
   alternates: { canonical: "/" },
-  openGraph: { url: "/" },
+  openGraph: {
+    url: "/",
+    title: `${SITE_NAME} · Pijamas, Buzos y Remates en Bogotá`,
+    description: SITE_DESCRIPTION,
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: `${SITE_NAME} - Pijamas, buzos y remates en Bogotá` }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${SITE_NAME} · Pijamas, Buzos y Remates en Bogotá`,
+    description: SITE_DESCRIPTION,
+    images: ["/twitter-image"],
+  },
 };
 
 const HERO = "/collections/buzo-hoodie-verde-modelo.webp";
 const BANNER = "/collections/trio-pijamas-atelier.webp";
+const BANNER_ALT = "Remates de pijamas y buzos en San Victorino, Bogotá";
 
 export default async function HomePage() {
   const [requestHeaders, categories, featured, news] = await Promise.all([
@@ -43,9 +63,10 @@ export default async function HomePage() {
         "@id": `${siteUrl}/#store`,
         name: SITE_NAME,
         url: siteUrl,
-        image: `${siteUrl}${HERO}`,
+        image: absoluteUrl(HERO),
         description: SITE_DESCRIPTION,
         email: CONTACT_EMAIL,
+        telephone: STORE_PHONE_E164,
         priceRange: "$$",
         address: {
           "@type": "PostalAddress",
@@ -107,7 +128,7 @@ export default async function HomePage() {
               Pijamas y buzos en Bogotá · <em className="not-italic text-olive">EDNA ATELIER</em>.
             </h1>
             <p className="mt-5 max-w-lg text-base leading-relaxed text-ink/85 sm:text-lg">
-              Confección bogotana en satén, algodón peinado y perchado térmico. Encuentra{" "}
+              Confección bogotana en satín, algodón peinado y perchado térmico. Encuentra{" "}
               <strong className="font-semibold text-ink">remates semanales</strong>, precios de taller
               en San Victorino al detal o por mayor y pedido directo por WhatsApp.
             </p>
@@ -131,7 +152,7 @@ export default async function HomePage() {
               <div className="relative h-full w-full overflow-hidden rounded-lg bg-surface-muted">
                 <Image
                   src={HERO}
-                  alt="Buzos oversize y pijamas confeccionadas en EDNA ATELIER Bogotá"
+                  alt="Buzo perchado y pijama confeccionados en el taller EDNA ATELIER en Bogotá"
                   fill
                   priority
                   fetchPriority="high"
@@ -217,7 +238,7 @@ export default async function HomePage() {
               {c.image && (
                 <Image
                   src={c.image}
-                  alt={`${c.name} en Bogotá · EDNA ATELIER`}
+                  alt={`${c.name} en Bogotá | EDNA ATELIER`}
                   fill
                   sizes="(max-width: 640px) 94vw, 32vw"
                   className="object-cover transition duration-500 group-hover:scale-105"
@@ -286,18 +307,12 @@ export default async function HomePage() {
               className="glass-card glass-interactive flex w-[76vw] max-w-[300px] shrink-0 snap-start flex-col overflow-hidden rounded-xl p-2.5 sm:w-auto sm:max-w-none"
             >
               <div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-ink">
-                <video
-                  controls
-                  playsInline
-                  muted
-                  loop
-                  preload="none"
+                <AutoPlayVideo
+                  src={item.src}
                   poster={item.poster}
-                  aria-label={`${item.title} · ${item.subtitle}`}
+                  ariaLabel={`${item.title}. ${item.subtitle}`}
                   className="h-full w-full object-cover"
-                >
-                  <source src={item.src} type="video/mp4" />
-                </video>
+                />
               </div>
               <div className="flex flex-1 flex-col justify-between px-1 pb-1 pt-3">
                 <div>
@@ -324,9 +339,10 @@ export default async function HomePage() {
         <div className="relative overflow-hidden rounded-xl shadow-lg">
           <Image
             src={BANNER}
-            alt="Remates de pijamas y buzos en San Victorino Bogotá"
+            alt={BANNER_ALT}
             fill
             sizes="(max-width: 1280px) 95vw, 1232px"
+            loading="lazy"
             className="object-cover"
           />
           <div className="relative z-10 flex min-h-80 items-center bg-ink/40 p-4 sm:min-h-96 sm:p-10">
@@ -338,7 +354,7 @@ export default async function HomePage() {
                 Remates directos de taller hasta -33%
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-white/90">
-                Últimas curvas de pijamas en satén, buzos perchados y chaquetas térmicas. Pide por
+                Últimas curvas de pijamas en satín, buzos perchados y chaquetas térmicas. Pide por
                 unidad o arma tu surtido mayorista por WhatsApp.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">

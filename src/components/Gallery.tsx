@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { AutoPlayVideo } from "@/components/AutoPlayVideo";
 import type { MediaItem } from "@/lib/media";
 
 type Props = {
@@ -45,7 +46,14 @@ export function Gallery({ images, media, alt }: Props) {
                   : `Ver imagen ${i + 1} de ${alt}`
               }
             >
-              <Image src={thumbSrc} alt="" fill sizes="84px" className="object-cover" />
+              <Image
+                src={thumbSrc}
+                alt=""
+                fill
+                sizes="84px"
+                loading="lazy"
+                className="object-cover"
+              />
               {item.kind === "video" && (
                 <span
                   aria-hidden="true"
@@ -62,20 +70,13 @@ export function Gallery({ images, media, alt }: Props) {
       <div className="glass-card order-1 relative aspect-[3/4] overflow-hidden rounded-xl p-1.5 md:order-2">
         <div className="relative h-full w-full overflow-hidden rounded-lg bg-surface-muted">
           {current?.kind === "video" ? (
-            <video
-              key={current.src}
-              controls
-              playsInline
-              muted
-              loop
-              preload="metadata"
+            <AutoPlayVideo
+              src={current.src}
+              webmSrc={current.webmSrc}
               poster={current.poster}
-              aria-label={current.alt ?? alt}
+              ariaLabel={current.alt ?? alt}
               className="h-full w-full object-cover"
-            >
-              {current.webmSrc && <source src={current.webmSrc} type="video/webm" />}
-              <source src={current.src} type="video/mp4" />
-            </video>
+            />
           ) : current ? (
             <Image
               src={current.src}
@@ -83,6 +84,7 @@ export function Gallery({ images, media, alt }: Props) {
               fill
               priority={active === 0}
               fetchPriority={active === 0 ? "high" : "auto"}
+              loading={active === 0 ? "eager" : "lazy"}
               sizes="(max-width: 1024px) 100vw, 48vw"
               className="object-cover transition duration-500"
             />
