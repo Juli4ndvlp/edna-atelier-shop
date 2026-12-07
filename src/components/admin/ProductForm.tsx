@@ -237,10 +237,13 @@ export function ProductForm({
                 onChange={(e) => handleNameChange(e.target.value)}
                 placeholder="Ej. Pijama Satén Botánica Esmeralda"
                 aria-invalid={Boolean(state.fieldErrors?.name)}
+                aria-describedby={state.fieldErrors?.name ? "product-error-name" : undefined}
                 className="input"
               />
               {state.fieldErrors?.name && (
-                <span className="mt-1 block text-xs text-burgundy-deep">{state.fieldErrors.name}</span>
+                <span id="product-error-name" className="mt-1 block text-xs font-semibold text-burgundy-deep">
+                  {state.fieldErrors.name}
+                </span>
               )}
             </label>
 
@@ -259,10 +262,13 @@ export function ProductForm({
                 }}
                 placeholder="pijama-satin-botanica-esmeralda"
                 aria-invalid={Boolean(state.fieldErrors?.slug)}
+                aria-describedby={state.fieldErrors?.slug ? "product-error-slug" : undefined}
                 className="input font-mono text-sm"
               />
               {state.fieldErrors?.slug && (
-                <span className="mt-1 block text-xs text-burgundy-deep">{state.fieldErrors.slug}</span>
+                <span id="product-error-slug" className="mt-1 block text-xs font-semibold text-burgundy-deep">
+                  {state.fieldErrors.slug}
+                </span>
               )}
             </label>
 
@@ -368,10 +374,11 @@ export function ProductForm({
                 onChange={(e) => setCompareAtInput(e.target.value)}
                 placeholder="Vacío = sin descuento"
                 aria-invalid={Boolean(state.fieldErrors?.compareAtPrice)}
+                aria-describedby={state.fieldErrors?.compareAtPrice ? "product-error-compareAt" : undefined}
                 className="input"
               />
               {state.fieldErrors?.compareAtPrice ? (
-                <span className="mt-1 block text-xs text-burgundy-deep">
+                <span id="product-error-compareAt" className="mt-1 block text-xs font-semibold text-burgundy-deep">
                   {state.fieldErrors.compareAtPrice}
                 </span>
               ) : (
@@ -420,21 +427,21 @@ export function ProductForm({
               <button
                 type="button"
                 onClick={() => applySizePreset(DEFAULT_SIZES_MUJER)}
-                className="min-h-10 rounded-md border border-ink/25 bg-white/80 px-3 text-xs font-semibold text-ink hover:border-ink"
+                className="min-h-11 rounded-md border border-ink/25 bg-white/80 px-3 text-xs font-semibold text-ink hover:border-ink"
               >
                 Curva XS–XL
               </button>
               <button
                 type="button"
                 onClick={() => applySizePreset(DEFAULT_SIZES_HOMBRE)}
-                className="min-h-10 rounded-md border border-ink/25 bg-white/80 px-3 text-xs font-semibold text-ink hover:border-ink"
+                className="min-h-11 rounded-md border border-ink/25 bg-white/80 px-3 text-xs font-semibold text-ink hover:border-ink"
               >
                 Curva S–XXL
               </button>
               <button
                 type="button"
                 onClick={() => applySizePreset(["Única"])}
-                className="min-h-10 rounded-md border border-ink/25 bg-white/80 px-3 text-xs font-semibold text-ink hover:border-ink"
+                className="min-h-11 rounded-md border border-ink/25 bg-white/80 px-3 text-xs font-semibold text-ink hover:border-ink"
               >
                 Talla única
               </button>
@@ -501,7 +508,7 @@ export function ProductForm({
                       type="button"
                       onClick={() => toggleSize(v.size)}
                       aria-label={`Quitar talla ${v.size}`}
-                      className="text-xs font-semibold text-ink/60 hover:text-burgundy-deep"
+                      className="grid min-h-11 min-w-11 place-items-center rounded text-sm font-bold text-ink-muted hover:text-burgundy-deep"
                     >
                       ×
                     </button>
@@ -525,21 +532,21 @@ export function ProductForm({
             <button
               type="button"
               onClick={() => adjustAllStocks(5)}
-              className="min-h-10 rounded border border-ink/25 bg-white px-2.5 font-semibold hover:border-ink"
+              className="min-h-11 rounded border border-ink/25 bg-white px-3 font-semibold hover:border-ink"
             >
               +5 uds c/u
             </button>
             <button
               type="button"
               onClick={() => adjustAllStocks(10)}
-              className="min-h-10 rounded border border-ink/25 bg-white px-2.5 font-semibold hover:border-ink"
+              className="min-h-11 rounded border border-ink/25 bg-white px-3 font-semibold hover:border-ink"
             >
               +10 uds c/u
             </button>
             <button
               type="button"
               onClick={() => adjustAllStocks(-1)}
-              className="min-h-10 rounded border border-ink/25 bg-white px-2.5 font-semibold hover:border-ink"
+              className="min-h-11 rounded border border-ink/25 bg-white px-3 font-semibold hover:border-ink"
             >
               -1 ud c/u
             </button>
@@ -581,7 +588,7 @@ export function ProductForm({
           <div className="space-y-2">
             {colors.map((color, index) => (
               <div
-                key={`${color.name}-${index}`}
+                key={index}
                 className="flex flex-wrap items-center gap-2 rounded-lg border border-ink/15 bg-white/75 p-2"
               >
                 <input

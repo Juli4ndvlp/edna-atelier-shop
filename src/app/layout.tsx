@@ -107,9 +107,13 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           Saltar al contenido
         </a>
         {!isAdminRoute && <Header />}
-        <main id="contenido" className={isAdminRoute ? "flex-1" : "flex-1 pt-20 sm:pt-24"}>
-          {children}
-        </main>
+        {isAdminRoute ? (
+          children
+        ) : (
+          <main id="contenido" className="flex-1 pt-20 sm:pt-24">
+            {children}
+          </main>
+        )}
         {!isAdminRoute && (
           <>
             <Footer />

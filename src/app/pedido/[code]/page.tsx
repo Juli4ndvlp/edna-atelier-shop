@@ -95,7 +95,7 @@ export default async function OrderPage({ params }: { params: Promise<{ code: st
           Hemos registrado tu pedido <strong>{order.code}</strong>. Te contactaremos para confirmar el despacho.
         </p>
         {reservationDeadline && (
-          <p className="mt-3 inline-block rounded-lg border border-ink bg-burgundy/35 px-3.5 py-2 text-xs font-semibold text-ink">
+          <p className="mt-3 inline-block rounded-lg border border-olive/45 bg-white/90 px-3.5 py-2 text-xs font-semibold text-ink">
             Reserva de inventario vigente hasta el {reservationDeadline} (hora Bogotá).
           </p>
         )}
@@ -161,7 +161,7 @@ export default async function OrderPage({ params }: { params: Promise<{ code: st
             Enviar resumen por WhatsApp
           </a>
         ) : (
-          <p role="alert" className="rounded-lg border border-ink bg-burgundy/30 px-4 py-3 text-sm font-semibold text-ink">
+          <p role="alert" className="rounded-lg border border-burgundy-deep/40 bg-white/95 px-4 py-3 text-sm font-semibold text-burgundy-deep">
             WhatsApp del taller no configurado temporalmente.
           </p>
         )}

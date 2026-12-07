@@ -134,7 +134,7 @@ export function MediaPicker({
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
           {selected.map((src, index) => (
             <div
-              key={`${src}-${index}`}
+              key={src}
               className="rounded-lg border border-ink/20 bg-white/80 p-2 text-xs"
             >
               <div className="relative aspect-[3/4] overflow-hidden rounded-md bg-surface-muted">
@@ -156,7 +156,7 @@ export function MediaPicker({
                       disabled={index === 0}
                       onClick={() => moveImage(index, -1)}
                       aria-label={`Mover imagen ${index + 1} hacia adelante`}
-                      className="min-h-8 min-w-8 rounded border border-ink/20 bg-white px-2 text-xs font-semibold disabled:opacity-40"
+                      className="min-h-11 min-w-11 rounded border border-ink/20 bg-white px-2 text-xs font-semibold disabled:opacity-40"
                     >
                       ←
                     </button>
@@ -165,7 +165,7 @@ export function MediaPicker({
                       disabled={index === selected.length - 1}
                       onClick={() => moveImage(index, 1)}
                       aria-label={`Mover imagen ${index + 1} hacia atrás`}
-                      className="min-h-8 min-w-8 rounded border border-ink/20 bg-white px-2 text-xs font-semibold disabled:opacity-40"
+                      className="min-h-11 min-w-11 rounded border border-ink/20 bg-white px-2 text-xs font-semibold disabled:opacity-40"
                     >
                       →
                     </button>
@@ -174,7 +174,8 @@ export function MediaPicker({
                 <button
                   type="button"
                   onClick={() => removeImage(src)}
-                  className="ml-auto min-h-8 rounded border border-red-800/30 bg-red-50 px-2 text-[11px] font-semibold text-red-900 hover:bg-red-100"
+                  aria-label={`Quitar fotografía ${src.replace(/^\/collections\//, "")}`}
+                  className="ml-auto min-h-11 rounded border border-burgundy-deep/35 bg-white px-2.5 text-[11px] font-semibold text-burgundy-deep hover:bg-burgundy-deep hover:text-white"
                 >
                   Quitar
                 </button>
@@ -206,8 +207,8 @@ export function MediaPicker({
         >
           Añadir ruta
         </button>
-        {allowLocalUpload && (
-          <label className="btn-primary cursor-pointer !px-3.5 !py-1.5 text-xs">
+        {allowLocalUpload ? (
+          <label className="btn-primary cursor-pointer !px-3.5 !py-1.5 text-xs focus-within:outline-3 focus-within:outline-olive focus-within:outline-offset-3">
             {uploading ? "Subiendo…" : "Subir foto (local)"}
             <input
               type="file"
@@ -217,6 +218,10 @@ export function MediaPicker({
               className="sr-only"
             />
           </label>
+        ) : (
+          <span className="text-xs text-ink-muted">
+            En producción las fotos nuevas se publican vía <code>public/collections/</code>.
+          </span>
         )}
       </div>
 
@@ -238,9 +243,14 @@ export function MediaPicker({
               onChange={(e) => setFilterText(e.target.value)}
               placeholder="Filtrar archivo…"
               aria-label="Filtrar fotos de la galería"
-              className="input !min-h-10 !w-48 !py-1 !text-xs"
+              className="input !min-h-11 !w-48 !py-1 !text-xs"
             />
           </div>
+          {filteredOptions.length === 0 ? (
+            <p className="py-4 text-center text-xs text-ink-muted">
+              No hay archivos que coincidan con “{filterText}”.
+            </p>
+          ) : (
           <div className="grid max-h-72 grid-cols-3 gap-2 overflow-y-auto pr-1 sm:grid-cols-5 md:grid-cols-6">
             {filteredOptions.map((src) => {
               const active = selected.includes(src);
@@ -271,6 +281,7 @@ export function MediaPicker({
               );
             })}
           </div>
+          )}
         </div>
       )}
     </div>

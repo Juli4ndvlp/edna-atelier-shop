@@ -148,7 +148,7 @@ export default async function AdminProductsPage({
               defaultValue={sp.q ?? ""}
               placeholder="Buscar prenda o slug…"
               aria-label="Buscar prendas en inventario"
-              className="input !min-h-11 !w-64 !py-1.5 !text-sm"
+              className="input !min-h-11 w-full sm:!w-64 !py-1.5 !text-sm"
             />
             <button type="submit" className="btn-primary !px-4 !py-1.5 text-sm">
               Buscar
@@ -173,6 +173,7 @@ export default async function AdminProductsPage({
                 <Link
                   key={label}
                   href={filterHref({ estado: val || undefined })}
+                  aria-current={active ? "true" : undefined}
                   className={`inline-flex min-h-11 items-center rounded-md border px-3 py-1.5 text-xs font-semibold ${
                     active
                       ? "border-ink bg-burgundy text-white"
@@ -190,7 +191,8 @@ export default async function AdminProductsPage({
           <span className="text-xs font-medium text-ink/75">Categoría:</span>
           <Link
             href={filterHref({ categoria: undefined })}
-            className={`inline-flex min-h-10 items-center rounded-md border px-2.5 py-1 text-xs font-semibold ${
+            aria-current={!catFilter ? "true" : undefined}
+            className={`inline-flex min-h-11 items-center rounded-md border px-2.5 py-1 text-xs font-semibold ${
               !catFilter
                 ? "border-ink bg-burgundy text-white"
                 : "border-ink/20 bg-white/75 text-ink hover:border-ink"
@@ -202,7 +204,8 @@ export default async function AdminProductsPage({
             <Link
               key={cat.id}
               href={filterHref({ categoria: cat.slug })}
-              className={`inline-flex min-h-10 items-center rounded-md border px-2.5 py-1 text-xs font-semibold ${
+              aria-current={catFilter === cat.slug ? "true" : undefined}
+              className={`inline-flex min-h-11 items-center rounded-md border px-2.5 py-1 text-xs font-semibold ${
                 catFilter === cat.slug
                   ? "border-ink bg-burgundy text-white"
                   : "border-ink/20 bg-white/75 text-ink hover:border-ink"
@@ -217,7 +220,8 @@ export default async function AdminProductsPage({
             <Link
               key={g || "todos"}
               href={filterHref({ genero: g || undefined })}
-              className={`inline-flex min-h-10 items-center rounded-md border px-2.5 py-1 text-xs font-semibold capitalize ${
+              aria-current={genderFilter === g ? "true" : undefined}
+              className={`inline-flex min-h-11 items-center rounded-md border px-2.5 py-1 text-xs font-semibold capitalize ${
                 genderFilter === g
                   ? "border-ink bg-burgundy text-white"
                   : "border-ink/20 bg-white/75 text-ink hover:border-ink"

@@ -1,17 +1,78 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { useCart } from "@/lib/cart";
 
 const links = [
-  { href: "/tienda", label: "Catálogo" },
-  { href: "/tienda?categoria=pijamas", label: "Pijamas" },
-  { href: "/tienda?categoria=buzos", label: "Buzos" },
-  { href: "/tienda?categoria=chaquetas", label: "Chaquetas" },
-  { href: "/tienda?ofertas=1", label: "Remates" },
-];
+  { href: "/tienda", label: "Catálogo", match: (p: string, sp: URLSearchParams) => p === "/tienda" && !sp.get("categoria") && sp.get("ofertas") !== "1" },
+  { href: "/tienda?categoria=pijamas", label: "Pijamas", match: (p: string, sp: URLSearchParams) => p === "/tienda" && sp.get("categoria") === "pijamas" },
+  { href: "/tienda?categoria=buzos", label: "Buzos", match: (p: string, sp: URLSearchParams) => p === "/tienda" && (sp.get("categoria") === "buzos" || sp.get("categoria") === "sudaderas") },
+  { href: "/tienda?categoria=chaquetas", label: "Chaquetas", match: (p: string, sp: URLSearchParams) => p === "/tienda" && sp.get("categoria") === "chaquetas" },
+  { href: "/tienda?ofertas=1", label: "Remates", match: (p: string, sp: URLSearchParams) => p === "/tienda" && sp.get("ofertas") === "1" },
+] as const;
+
+function DesktopNavLinks({ pathname }: { pathname: string }) {
+  const searchParams = useSearchParams();
+
+  return (
+    <nav
+      aria-label="Navegación principal"
+      className="ml-3 hidden items-center gap-1 text-sm font-medium lg:flex"
+    >
+      {links.map((l) => {
+        const isCurrent = l.match(pathname, searchParams);
+        return (
+          <Link
+            key={l.href}
+            href={l.href}
+            aria-current={isCurrent ? "page" : undefined}
+            className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-lg px-3.5 transition duration-200 hover:-translate-y-0.5 hover:bg-white/80 hover:text-olive ${
+              isCurrent ? "font-semibold text-olive underline decoration-olive/50 underline-offset-8" : "text-ink/90"
+            }`}
+          >
+            {l.label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
+function MobileNavLinks({
+  pathname,
+  onNavigate,
+}: {
+  pathname: string;
+  onNavigate: () => void;
+}) {
+  const searchParams = useSearchParams();
+
+  return (
+    <nav aria-label="Menú móvil" className="flex flex-col gap-1">
+      {links.map((l) => {
+        const isCurrent = l.match(pathname, searchParams);
+        return (
+          <Link
+            key={l.href}
+            href={l.href}
+            aria-current={isCurrent ? "page" : undefined}
+            onClick={onNavigate}
+            className={`flex min-h-11 items-center justify-between rounded-lg px-3.5 py-2 text-base font-medium transition hover:bg-white/70 ${
+              isCurrent ? "bg-white/75 font-semibold text-olive" : "text-ink"
+            }`}
+          >
+            <span>{l.label}</span>
+            <span aria-hidden="true" className="text-olive">
+              →
+            </span>
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
 
 export function Header() {
   const { count } = useCart();
@@ -66,7 +127,7 @@ export function Header() {
               setSearchOpen(false);
             }}
           >
-            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+            <svg aria-hidden="true" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
               {open ? (
                 <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
               ) : (
@@ -82,26 +143,23 @@ export function Header() {
             EDNA <span className="ml-1.5 text-olive">ATELIER</span>
           </Link>
 
-          <nav
-            aria-label="Navegación principal"
-            className="ml-3 hidden items-center gap-1 text-sm font-medium lg:flex"
+          <Suspense
+            fallback={
+              <nav aria-label="Navegación principal" className="ml-3 hidden items-center gap-1 text-sm font-medium lg:flex">
+                {links.map((l) => (
+                  <Link
+                    key={l.href}
+                    href={l.href}
+                    className="inline-flex min-h-11 items-center whitespace-nowrap rounded-lg px-3.5 text-ink/90"
+                  >
+                    {l.label}
+                  </Link>
+                ))}
+              </nav>
+            }
           >
-            {links.map((l) => {
-              const isCurrent = l.href === pathname;
-              return (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  aria-current={isCurrent ? "page" : undefined}
-                  className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-lg px-3.5 transition duration-200 hover:-translate-y-0.5 hover:bg-white/80 hover:text-olive ${
-                    isCurrent ? "font-semibold text-olive" : "text-ink/90"
-                  }`}
-                >
-                  {l.label}
-                </Link>
-              );
-            })}
-          </nav>
+            <DesktopNavLinks pathname={pathname} />
+          </Suspense>
 
           <form onSubmit={onSearch} className="ml-auto hidden w-52 lg:block">
             <input
@@ -118,7 +176,7 @@ export function Header() {
               ref={searchButtonRef}
               type="button"
               className="grid min-h-11 min-w-11 place-items-center rounded-lg text-ink transition hover:bg-white/70 active:scale-95 lg:hidden"
-              aria-label="Buscar prendas"
+              aria-label={searchOpen ? "Cerrar buscador" : "Buscar prendas"}
               aria-expanded={searchOpen}
               aria-controls={searchOpen ? "buscar-movil" : undefined}
               onClick={() => {
@@ -126,7 +184,7 @@ export function Header() {
                 setOpen(false);
               }}
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <circle cx="11" cy="11" r="7" />
                 <path d="m20 20-3.5-3.5" strokeLinecap="round" />
               </svg>
@@ -137,7 +195,7 @@ export function Header() {
               className="relative grid min-h-11 min-w-11 place-items-center rounded-lg text-ink transition hover:-translate-y-0.5 hover:bg-white/80 active:scale-95"
               aria-label={`Carrito (${count} artículos)`}
             >
-              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
+              <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8">
                 <path d="M6 7h12l-1 13H7L6 7Z" strokeLinejoin="round" />
                 <path d="M9 7a3 3 0 0 1 6 0" strokeLinecap="round" />
               </svg>
@@ -165,6 +223,17 @@ export function Header() {
               <button type="submit" className="btn-primary shrink-0 !px-5">
                 Buscar
               </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchOpen(false);
+                  searchButtonRef.current?.focus();
+                }}
+                aria-label="Cerrar buscador"
+                className="btn-outline shrink-0 !px-3"
+              >
+                ×
+              </button>
             </form>
           </div>
         )}
@@ -181,22 +250,9 @@ export function Header() {
                 aria-label="Buscar prendas"
               />
             </form>
-            <nav aria-label="Menú móvil" className="flex flex-col gap-1">
-              {links.map((l) => (
-                <Link
-                  key={l.href}
-                  href={l.href}
-                  aria-current={l.href === pathname ? "page" : undefined}
-                  onClick={() => setOpen(false)}
-                  className="flex min-h-11 items-center justify-between rounded-lg px-3.5 py-2 text-base font-medium text-ink transition hover:bg-white/70"
-                >
-                  <span>{l.label}</span>
-                  <span aria-hidden="true" className="text-olive">
-                    →
-                  </span>
-                </Link>
-              ))}
-            </nav>
+            <Suspense fallback={null}>
+              <MobileNavLinks pathname={pathname} onNavigate={() => setOpen(false)} />
+            </Suspense>
           </div>
         )}
       </div>

@@ -1,6 +1,6 @@
 ﻿"use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 type Props = {
   src: string;
@@ -13,6 +13,7 @@ type Props = {
 
 export function AutoPlayVideo({ src, webmSrc, poster, className, ariaLabel, threshold = 0.35 }: Props) {
   const ref = useRef<HTMLVideoElement | null>(null);
+  const [userPaused, setUserPaused] = useState(false);
 
   useEffect(() => {
     const video = ref.current;
@@ -22,7 +23,7 @@ export function AutoPlayVideo({ src, webmSrc, poster, className, ariaLabel, thre
     let observer: IntersectionObserver | null = null;
 
     const play = async () => {
-      if (reduceMotion.matches) return;
+      if (reduceMotion.matches || userPaused) return;
       try {
         await video.play();
       } catch {
@@ -34,7 +35,7 @@ export function AutoPlayVideo({ src, webmSrc, poster, className, ariaLabel, thre
     };
 
     const start = () => {
-      if (reduceMotion.matches) {
+      if (reduceMotion.matches || userPaused) {
         pause();
         return;
       }
@@ -65,7 +66,7 @@ export function AutoPlayVideo({ src, webmSrc, poster, className, ariaLabel, thre
     start();
 
     const onMotionChange = () => {
-      if (reduceMotion.matches) stop();
+      if (reduceMotion.matches || userPaused) stop();
       else start();
     };
     reduceMotion.addEventListener?.("change", onMotionChange);
@@ -74,24 +75,47 @@ export function AutoPlayVideo({ src, webmSrc, poster, className, ariaLabel, thre
       reduceMotion.removeEventListener?.("change", onMotionChange);
       stop();
     };
-  }, [threshold, src]);
+  }, [threshold, src, userPaused]);
+
+  function togglePlayback() {
+    const video = ref.current;
+    if (!video) return;
+    if (userPaused || video.paused) {
+      setUserPaused(false);
+      void video.play().catch(() => {});
+    } else {
+      setUserPaused(true);
+      video.pause();
+    }
+  }
 
   return (
-    <video
-      ref={ref}
-      muted
-      loop
-      playsInline
-      autoPlay={false}
-      preload="metadata"
-      poster={poster}
-      aria-label={ariaLabel}
-      className={className}
-      disablePictureInPicture
-      controlsList="nodownload noplaybackrate noremoteplayback"
-    >
-      {webmSrc ? <source src={webmSrc} type="video/webm" /> : null}
-      <source src={src} type="video/mp4" />
-    </video>
+    <div className="relative h-full w-full">
+      <video
+        ref={ref}
+        muted
+        loop
+        playsInline
+        autoPlay={false}
+        preload="metadata"
+        poster={poster}
+        aria-label={ariaLabel}
+        className={className}
+        disablePictureInPicture
+        controlsList="nodownload noplaybackrate noremoteplayback"
+      >
+        {webmSrc ? <source src={webmSrc} type="video/webm" /> : null}
+        <source src={src} type="video/mp4" />
+      </video>
+      <button
+        type="button"
+        onClick={togglePlayback}
+        aria-pressed={userPaused}
+        aria-label={userPaused ? `Reproducir video: ${ariaLabel}` : `Pausar video: ${ariaLabel}`}
+        className="absolute bottom-2 right-2 grid min-h-11 min-w-11 place-items-center rounded-md border border-white/40 bg-ink/85 px-2.5 text-xs font-bold text-white shadow backdrop-blur-sm transition hover:bg-ink"
+      >
+        {userPaused ? "▶" : "❚❚"}
+      </button>
+    </div>
   );
 }

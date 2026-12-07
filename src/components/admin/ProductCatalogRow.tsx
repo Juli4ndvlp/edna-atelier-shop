@@ -88,7 +88,7 @@ export function ProductCatalogRow({ product }: { product: AdminProductRow }) {
                 {product.name}
               </Link>
             </h2>
-            <p className="font-mono text-xs text-ink/65">/{product.slug}</p>
+            <p className="font-mono text-xs text-ink-muted">/{product.slug}</p>
           </div>
         </div>
 
@@ -153,7 +153,7 @@ export function ProductCatalogRow({ product }: { product: AdminProductRow }) {
                       setSizeStock(v.size, Number.parseInt(e.target.value || "0", 10))
                     }
                     aria-label={`Stock de ${product.name} talla ${v.size}`}
-                    className={`input mt-1 !min-h-10 !w-16 !px-2 !py-1 !text-xs font-semibold ${
+                    className={`input mt-1 !min-h-11 !w-16 !px-2 !py-1 !text-xs font-semibold ${
                       v.stock <= 2 ? "!border-burgundy !bg-burgundy/10" : ""
                     }`}
                   />

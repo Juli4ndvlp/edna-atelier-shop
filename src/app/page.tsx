@@ -233,7 +233,7 @@ export default async function HomePage() {
             <Link
               key={c.id}
               href={`/tienda?categoria=${c.slug}`}
-              className="group relative block aspect-[4/5] overflow-hidden rounded-xl bg-surface-muted shadow-md transition duration-300 hover:-translate-y-1 focus-visible:outline-burgundy focus-visible:-outline-offset-4 focus-visible:ring-2 focus-visible:ring-ink"
+              className="group relative block aspect-[4/5] overflow-hidden rounded-xl bg-surface-muted shadow-md transition duration-300 hover:-translate-y-1 focus-visible:outline-olive focus-visible:ring-2 focus-visible:ring-ink"
             >
               {c.image && (
                 <Image
@@ -247,7 +247,7 @@ export default async function HomePage() {
               <div className="glass-dark absolute inset-x-3 bottom-3 rounded-lg p-4 text-white sm:p-5">
                 <h3 className="font-display text-2xl font-bold sm:text-3xl">{c.name}</h3>
                 <p className="mt-1 text-sm text-white/90">{c.description}</p>
-                <span className="mt-2.5 inline-block text-sm font-semibold text-burgundy underline underline-offset-4">
+                <span className="mt-2.5 inline-block text-sm font-semibold text-brass-light underline underline-offset-4 group-hover:text-white">
                   Explorar →
                 </span>
               </div>
@@ -316,7 +316,7 @@ export default async function HomePage() {
               </div>
               <div className="flex flex-1 flex-col justify-between px-1 pb-1 pt-3">
                 <div>
-                  <span className="inline-block rounded border border-ink bg-burgundy px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
+                  <span className="inline-block rounded border border-ink bg-burgundy px-2 py-0.5 text-[11px] font-bold uppercase tracking-wider text-white">
                     {item.tag}
                   </span>
                   <h3 className="font-display mt-2 text-lg font-bold text-ink">{item.title}</h3>
@@ -347,7 +347,7 @@ export default async function HomePage() {
           />
           <div className="relative z-10 flex min-h-80 items-center bg-ink/40 p-4 sm:min-h-96 sm:p-10">
             <div className="glass-dark max-w-lg rounded-xl p-6 text-white sm:p-8">
-              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brass">
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brass-light">
                 Remates y Mayoristas · San Victorino
               </p>
               <h2 className="font-display mt-2 text-3xl font-bold sm:text-4xl">
@@ -358,7 +358,7 @@ export default async function HomePage() {
                 unidad o arma tu surtido mayorista por WhatsApp.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
-                <Link href="/tienda?ofertas=1" className="btn-primary">
+                <Link href="/tienda?ofertas=1" className="btn-primary !border-white/40">
                   Ver remates
                 </Link>
                 {wholesaleWhatsAppUrl ? (
@@ -366,12 +366,12 @@ export default async function HomePage() {
                     href={wholesaleWhatsAppUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="btn-whatsapp"
+                    className="btn-whatsapp !border-brass-light/70"
                   >
                     Lista mayorista WhatsApp
                   </a>
                 ) : (
-                  <span className="inline-flex min-h-11 items-center rounded-md border border-brass/50 px-3.5 text-xs font-semibold text-brass">
+                  <span className="inline-flex min-h-11 items-center rounded-md border border-brass-light/60 px-3.5 text-xs font-semibold text-brass-light">
                     WhatsApp mayorista pendiente
                   </span>
                 )}

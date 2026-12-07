@@ -167,7 +167,7 @@ export default async function ShopPage({
           className="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible sm:pb-0"
         >
           <Link
-            href={href({ categoria: undefined })}
+            href={href({ categoria: undefined, ofertas: undefined })}
             className={chip(!filters.category && !filters.sale)}
             aria-current={!filters.category && !filters.sale ? "true" : undefined}
           >
@@ -214,6 +214,13 @@ export default async function ShopPage({
               aria-current={filters.gender === "hombre" ? "true" : undefined}
             >
               Hombre
+            </Link>
+            <Link
+              href={href({ genero: "unisex" })}
+              className={chip(filters.gender === "unisex")}
+              aria-current={filters.gender === "unisex" ? "true" : undefined}
+            >
+              Unisex
             </Link>
           </div>
           <div

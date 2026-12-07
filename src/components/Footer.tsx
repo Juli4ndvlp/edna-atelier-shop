@@ -21,9 +21,9 @@ export function Footer() {
         </div>
 
         <div>
-          <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-white/80">
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-white/80">
             Colección Bogotá
-          </p>
+          </h2>
           <ul className="space-y-1 text-sm text-white/90">
             <li>
               <Link href="/tienda?categoria=pijamas" className="inline-flex min-h-11 items-center hover:text-brass">
@@ -49,9 +49,9 @@ export function Footer() {
         </div>
 
         <div>
-          <p className="mb-3 text-sm font-semibold uppercase tracking-wider text-white/80">
+          <h2 className="mb-3 text-sm font-semibold uppercase tracking-wider text-white/80">
             Taller y Legal
-          </p>
+          </h2>
           <ul className="space-y-1 text-sm text-white/90">
             <li>
               {supportWhatsAppUrl ? (
@@ -91,7 +91,7 @@ export function Footer() {
         </div>
       </div>
 
-      <div className="border-t border-white/15 px-4 pb-24 pt-5 text-center text-xs text-white/80 md:pb-6">
+      <div className="border-t border-white/15 px-4 pb-24 pt-5 text-center text-xs text-white/80 lg:pb-10">
         © {new Date().getFullYear()} EDNA ATELIER · Taller de confección en Bogotá, Colombia · Sector
         San Victorino · Envíos a todo el país.
       </div>

@@ -130,7 +130,14 @@ export default function CartPage() {
             ) : (
               <>🎉 ¡Tu pedido califica para envío gratis!</>
             )}
-            <div className="mt-2 h-2.5 overflow-hidden rounded-md border border-ink/30 bg-white/90">
+            <div
+              role="progressbar"
+              aria-label="Progreso hacia envío gratis"
+              aria-valuemin={0}
+              aria-valuemax={FREE_SHIPPING_THRESHOLD}
+              aria-valuenow={Math.min(FREE_SHIPPING_THRESHOLD, subtotal)}
+              className="mt-2 h-2.5 overflow-hidden rounded-md border border-ink/30 bg-white/90"
+            >
               <div
                 className="h-full bg-ink transition-all"
                 style={{ width: `${Math.min(100, (subtotal / FREE_SHIPPING_THRESHOLD) * 100)}%` }}
@@ -141,7 +148,7 @@ export default function CartPage() {
           <div
             className={`mb-6 rounded-xl border p-4 text-sm ${
               wholesaleApplied
-                ? "border-ink bg-burgundy/35 font-medium text-ink"
+                ? "border-olive/45 bg-white/90 font-medium text-ink"
                 : "border-ink/15 bg-white/75 text-ink/85"
             }`}
           >
@@ -163,7 +170,7 @@ export default function CartPage() {
           {stockIssues.length > 0 && (
             <div
               role="alert"
-              className="mb-6 rounded-xl border border-red-800/30 bg-red-50 p-4 text-sm text-red-900"
+              className="mb-6 rounded-xl border border-burgundy-deep/40 bg-white/95 p-4 text-sm text-burgundy-deep"
             >
               <p className="font-semibold">Revisa la disponibilidad de talla:</p>
               <ul className="mt-1 list-disc pl-5">
@@ -188,12 +195,14 @@ export default function CartPage() {
                 >
                   <Link
                     href={`/producto/${item.slug}`}
+                    tabIndex={-1}
+                    aria-hidden="true"
                     className="relative h-28 w-20 shrink-0 overflow-hidden rounded-lg bg-surface-muted sm:h-32 sm:w-24"
                   >
                     {item.image && (
                       <Image
                         src={item.image}
-                        alt={item.name}
+                        alt=""
                         fill
                         sizes="96px"
                         className="object-cover"
@@ -213,7 +222,7 @@ export default function CartPage() {
                           Talla {item.size} · {item.color}
                         </p>
                         {quotedItem?.issue && (
-                          <p className="mt-0.5 text-xs font-semibold text-red-800">
+                          <p className="mt-0.5 text-xs font-semibold text-burgundy-deep">
                             {quotedItem.issue}
                           </p>
                         )}

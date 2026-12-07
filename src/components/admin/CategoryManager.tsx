@@ -108,7 +108,7 @@ function CategoryCardEditor({
           </button>
 
           {category.productCount > 0 ? (
-            <span className="text-xs text-ink/65">
+            <span className="text-xs text-ink-muted">
               No se puede eliminar mientras tenga prendas asignadas.
             </span>
           ) : !confirmDelete ? (

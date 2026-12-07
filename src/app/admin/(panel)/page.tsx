@@ -23,12 +23,12 @@ const PAGE_SIZE = 25;
 
 const badge: Record<string, string> = {
   pendiente: "border border-ink bg-burgundy text-white",
-  pagado: "border border-ink/40 bg-burgundy/45 text-ink",
-  whatsapp: "border border-ink/40 bg-burgundy/30 text-ink",
-  enviado: "border border-ink/25 bg-ink/10 text-ink",
-  entregado: "border border-ink/25 bg-ink/10 text-ink",
-  devuelto: "border border-olive/40 bg-white text-olive",
-  cancelado: "border border-red-800/30 bg-red-100 text-red-900",
+  pagado: "border border-olive-deep bg-olive text-white",
+  whatsapp: "border border-brass bg-white text-ink",
+  enviado: "border border-ink/30 bg-ink/10 text-ink",
+  entregado: "border border-olive bg-olive-deep text-white",
+  devuelto: "border border-olive/50 bg-white text-olive",
+  cancelado: "border border-burgundy-deep/45 bg-white text-burgundy-deep",
 };
 
 const ADMIN_ERROR_MESSAGES: Record<string, string> = {
@@ -204,7 +204,7 @@ export default async function AdminOrdersPage({
       {errorMessage && (
         <p
           role="alert"
-          className="rounded-xl border border-red-800/30 bg-red-50 px-4 py-3 text-sm font-medium text-red-900"
+          className="rounded-xl border border-burgundy-deep/40 bg-white/95 px-4 py-3 text-sm font-semibold text-burgundy-deep"
         >
           {errorMessage}
         </p>
@@ -243,7 +243,8 @@ export default async function AdminOrdersPage({
           <form action={expireStaleReservationsAction} className="mt-2">
             <button
               type="submit"
-              className="inline-flex min-h-11 items-center text-xs font-semibold text-olive underline underline-offset-4 hover:text-ink"
+              disabled={staleStats.staleCount === 0}
+              className="inline-flex min-h-11 items-center text-xs font-semibold text-olive underline underline-offset-4 hover:text-ink disabled:cursor-not-allowed disabled:opacity-50"
             >
               Liberar reservas vencidas →
             </button>
@@ -281,7 +282,7 @@ export default async function AdminOrdersPage({
                 defaultValue={queryFilter}
                 placeholder="Buscar código, cliente o celular…"
                 aria-label="Buscar pedidos"
-                className="input !min-h-11 !w-64 !py-1.5 !text-sm"
+                className="input !min-h-11 w-full sm:!w-64 !py-1.5 !text-sm"
               />
               <button type="submit" className="btn-primary !px-4 !py-1.5 text-sm">
                 Buscar
@@ -309,6 +310,7 @@ export default async function AdminOrdersPage({
               <Link
                 key={label}
                 href={adminHref({ estado: val || undefined, page: "1" })}
+                aria-current={active ? "true" : undefined}
                 className={`inline-flex min-h-11 items-center rounded-md border px-3 py-1.5 text-xs font-semibold capitalize ${
                   active
                     ? "border-ink bg-burgundy text-white"
@@ -336,7 +338,8 @@ export default async function AdminOrdersPage({
 
               return (
                 <details key={o.id} className="glass-card rounded-xl p-4">
-                  <summary className="flex min-h-11 cursor-pointer flex-wrap items-center gap-3 text-sm">
+                  <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-3 text-sm">
+                    <span aria-hidden="true" className="text-xs text-olive">▾</span>
                     <span className="font-mono font-semibold text-ink">{o.code}</span>
                     <span className="font-medium text-ink">{o.customerName}</span>
                     <span className="text-ink/70">{formatBogotaDate(o.createdAt)}</span>
@@ -347,7 +350,7 @@ export default async function AdminOrdersPage({
                       <span
                         className={`rounded-md border px-2 py-0.5 text-xs font-semibold ${
                           isExpired
-                            ? "border-red-800/35 bg-red-100 text-red-900"
+                            ? "border-burgundy-deep/45 bg-white text-burgundy-deep"
                             : "border-olive/35 bg-white/80 text-olive"
                         }`}
                       >
@@ -457,7 +460,7 @@ export default async function AdminOrdersPage({
         )}
 
         {totalPages > 1 && (
-          <div className="mt-4 flex items-center justify-between text-sm">
+          <nav aria-label="Paginación de pedidos" className="mt-4 flex items-center justify-between text-sm">
             <span>
               Página {page} de {totalPages}
             </span>
@@ -473,7 +476,7 @@ export default async function AdminOrdersPage({
                 </Link>
               )}
             </div>
-          </div>
+          </nav>
         )}
       </section>
     </div>

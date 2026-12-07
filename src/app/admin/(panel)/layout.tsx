@@ -55,7 +55,9 @@ export default async function AdminPanelLayout({ children }: { children: ReactNo
           <AdminNav />
         </div>
       </header>
-      <div className="mx-auto max-w-6xl space-y-8 px-4 py-8">{children}</div>
+      <main id="contenido" className="mx-auto w-full max-w-6xl flex-1 space-y-8 px-4 py-8">
+        {children}
+      </main>
     </div>
   );
 }

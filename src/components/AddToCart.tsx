@@ -163,7 +163,7 @@ export function AddToCart({ product }: Props) {
         </div>
       </div>
 
-      <div className={error ? "rounded-lg ring-2 ring-olive ring-offset-4 ring-offset-white" : undefined}>
+      <div className={error ? "rounded-lg ring-2 ring-burgundy-deep ring-offset-4 ring-offset-white" : undefined}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="text-sm font-semibold text-ink">
             Talla{" "}
@@ -205,7 +205,7 @@ export function AddToCart({ product }: Props) {
           })}
         </div>
         {error && (
-          <p role="alert" className="mt-2 text-sm font-semibold text-olive">
+          <p role="alert" className="mt-2 text-sm font-semibold text-burgundy-deep">
             {error}
           </p>
         )}
@@ -311,7 +311,7 @@ export function AddToCart({ product }: Props) {
         </button>
 
         {quote.wholesaleApplied ? (
-          <p className="rounded-lg border border-ink bg-burgundy/40 px-3 py-2 text-xs font-semibold text-ink">
+          <p className="rounded-lg border border-olive/45 bg-white/90 px-3 py-2 text-xs font-semibold text-ink">
             Descuento mayorista (-15% desde {WHOLESALE_MIN_UNITS} prendas) aplicado: ahorras{" "}
             {formatPrice(quote.wholesaleSavings)}.
           </p>
@@ -338,7 +338,14 @@ export function AddToCart({ product }: Props) {
               <strong>{formatPrice(quote.total)}</strong>
             </span>
           </div>
-          <div className="mt-1.5 h-2 overflow-hidden rounded border border-ink/25 bg-white">
+          <div
+            role="progressbar"
+            aria-label="Progreso hacia envío gratis"
+            aria-valuemin={0}
+            aria-valuemax={FREE_SHIPPING_THRESHOLD}
+            aria-valuenow={Math.min(FREE_SHIPPING_THRESHOLD, quote.subtotal)}
+            className="mt-1.5 h-2 overflow-hidden rounded border border-ink/25 bg-white"
+          >
             <div
               className="h-full bg-ink transition-all"
               style={{ width: `${Math.min(100, (quote.subtotal / FREE_SHIPPING_THRESHOLD) * 100)}%` }}

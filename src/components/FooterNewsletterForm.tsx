@@ -6,11 +6,14 @@ import { useState } from "react";
 export function FooterNewsletterForm() {
   const [email, setEmail] = useState("");
   const [acceptedPrivacy, setAcceptedPrivacy] = useState(false);
-  const [state, setState] = useState<"idle" | "loading" | "ok" | "error" | "demo">("idle");
+  const [state, setState] = useState<"idle" | "loading" | "ok" | "error" | "privacy" | "demo">("idle");
 
   async function subscribe(e: React.FormEvent) {
     e.preventDefault();
-    if (!acceptedPrivacy) return;
+    if (!acceptedPrivacy) {
+      setState("privacy");
+      return;
+    }
     setState("loading");
     try {
       const res = await fetch("/api/newsletter", {
@@ -50,8 +53,8 @@ export function FooterNewsletterForm() {
             className="input !border-white/30 !bg-white/12 !text-white placeholder:text-white/75 focus:!border-brass focus:!bg-white/15"
           />
           <button
-            className="btn-primary shrink-0"
-            disabled={state === "loading" || !acceptedPrivacy}
+            className="btn-primary shrink-0 !border-brass-light/50"
+            disabled={state === "loading"}
           >
             {state === "loading" ? "Enviando…" : "Unirme"}
           </button>
@@ -92,8 +95,13 @@ export function FooterNewsletterForm() {
             Suscripción disponible al conectar la base de datos.
           </p>
         )}
+        {state === "privacy" && (
+          <p role="alert" className="mt-2 text-sm text-brass-light">
+            Marca la casilla de Política de Privacidad para suscribirte.
+          </p>
+        )}
         {state === "error" && (
-          <p role="alert" className="mt-2 text-sm text-red-200">
+          <p role="alert" className="mt-2 text-sm text-brass-light">
             Revisa tu correo e inténtalo otra vez.
           </p>
         )}

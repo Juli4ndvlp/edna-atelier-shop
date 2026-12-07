@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { deleteNewsletterAction } from "@/app/admin/actions";
+import { NewsletterSubscriberRow } from "@/components/admin/NewsletterSubscriberRow";
 import { db } from "@/db";
 import { getAdminActivityData } from "@/lib/admin-catalog";
 import { requireAdmin } from "@/lib/admin-auth";
@@ -100,21 +100,12 @@ export default async function AdminActivityPage({
               </thead>
               <tbody>
                 {subscribers.map((sub) => (
-                  <tr key={sub.id} className="border-b border-ink/10 last:border-0">
-                    <td className="p-3 font-medium text-ink">{sub.email}</td>
-                    <td className="p-3 text-ink/75">{formatBogota(sub.createdAt)}</td>
-                    <td className="p-3 text-right">
-                      <form action={deleteNewsletterAction} className="inline">
-                        <input type="hidden" name="id" value={sub.id} />
-                        <button
-                          type="submit"
-                          className="min-h-10 rounded border border-red-800/30 bg-red-50 px-3 py-1 text-xs font-semibold text-red-900 hover:bg-red-100"
-                        >
-                          Eliminar
-                        </button>
-                      </form>
-                    </td>
-                  </tr>
+                  <NewsletterSubscriberRow
+                    key={sub.id}
+                    id={sub.id}
+                    email={sub.email}
+                    formattedDate={formatBogota(sub.createdAt)}
+                  />
                 ))}
               </tbody>
             </table>
@@ -144,7 +135,8 @@ export default async function AdminActivityPage({
           <div className="space-y-2.5">
             {auditLogs.map((log) => (
               <details key={log.id} className="glass-card rounded-xl p-4 text-sm">
-                <summary className="flex min-h-10 cursor-pointer flex-wrap items-center gap-3">
+                <summary className="flex min-h-11 cursor-pointer list-none flex-wrap items-center gap-3">
+                  <span aria-hidden="true" className="text-xs text-olive">▾</span>
                   <span className="rounded border border-ink/20 bg-white/85 px-2 py-0.5 text-xs font-semibold text-ink">
                     {ACTION_LABELS[log.action] ?? log.action}
                   </span>

@@ -70,7 +70,7 @@ export function ProductCard({
         <div className="mt-1 flex flex-wrap items-baseline gap-2">
           <span className="font-semibold text-ink">{formatPrice(product.price)}</span>
           {discount > 0 && product.compareAtPrice && (
-            <span className="text-sm text-ink/65 line-through">{formatPrice(product.compareAtPrice)}</span>
+            <span className="text-sm text-ink-muted line-through">{formatPrice(product.compareAtPrice)}</span>
           )}
         </div>
         <div className="mt-2 flex items-center gap-1.5">
