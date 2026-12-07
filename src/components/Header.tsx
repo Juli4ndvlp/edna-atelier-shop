@@ -10,7 +10,7 @@ const links = [
   { href: "/tienda?categoria=pijamas", label: "Pijamas", match: (p: string, sp: URLSearchParams) => p === "/tienda" && sp.get("categoria") === "pijamas" },
   { href: "/tienda?categoria=buzos", label: "Buzos", match: (p: string, sp: URLSearchParams) => p === "/tienda" && (sp.get("categoria") === "buzos" || sp.get("categoria") === "sudaderas") },
   { href: "/tienda?categoria=chaquetas", label: "Chaquetas", match: (p: string, sp: URLSearchParams) => p === "/tienda" && sp.get("categoria") === "chaquetas" },
-  { href: "/tienda?ofertas=1", label: "Remates", match: (p: string, sp: URLSearchParams) => p === "/tienda" && sp.get("ofertas") === "1" },
+  { href: "/tienda?ofertas=1", label: "Ofertas", match: (p: string, sp: URLSearchParams) => p === "/tienda" && sp.get("ofertas") === "1" },
 ] as const;
 
 function DesktopNavLinks({ pathname }: { pathname: string }) {
@@ -112,7 +112,7 @@ export function Header() {
 
   return (
     <header className="pointer-events-none fixed inset-x-0 top-3 z-50 px-3 sm:top-4 sm:px-6">
-      <div className="pointer-events-auto mx-auto max-w-6xl">
+      <div className="pointer-events-auto mx-auto max-w-7xl">
         {/* Barra principal flotante Liquid Glass */}
         <div className="glass-float flex items-center gap-2 rounded-xl px-3 py-1.5 transition-all duration-300 sm:gap-4 sm:px-5">
           <button
@@ -138,9 +138,10 @@ export function Header() {
 
           <Link
             href="/"
-            className="font-display inline-flex min-h-11 shrink-0 items-center whitespace-nowrap text-lg font-bold tracking-tight text-ink transition hover:opacity-85 sm:text-2xl"
+            aria-label="EDNA ATELIER, ir al inicio"
+            className="font-display inline-flex min-h-11 shrink-0 items-center whitespace-nowrap text-[1.05rem] font-bold tracking-tight text-ink transition hover:opacity-85 min-[400px]:text-lg sm:text-2xl"
           >
-            EDNA <span className="ml-1.5 text-olive">ATELIER</span>
+            EDNA <span className="ml-1.5 text-olive max-[390px]:hidden">ATELIER</span>
           </Link>
 
           <Suspense
@@ -210,12 +211,12 @@ export function Header() {
 
         {/* Panel flotante de búsqueda móvil */}
         {searchOpen && (
-          <div id="buscar-movil" className="glass-surface mt-2 rounded-xl p-3 lg:hidden">
+          <div id="buscar-movil" className="glass-surface mt-2 max-h-[calc(100svh-6rem)] overflow-y-auto rounded-xl p-3 lg:hidden">
             <form onSubmit={onSearch} className="flex gap-2">
               <input
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Buscar pijamas, buzos, remates..."
+                placeholder="Buscar pijamas, buzos, ofertas..."
                 className="input min-w-0 flex-1 !rounded-lg"
                 aria-label="Buscar prendas"
                 autoFocus
@@ -240,16 +241,7 @@ export function Header() {
 
         {/* Menú flotante móvil y tablet */}
         {open && (
-          <div id="menu-movil" className="glass-surface mt-2 rounded-xl p-4 lg:hidden">
-            <form onSubmit={onSearch} className="mb-3">
-              <input
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder="Buscar pijamas, buzos, chaquetas..."
-                className="input !rounded-lg"
-                aria-label="Buscar prendas"
-              />
-            </form>
+          <div id="menu-movil" className="glass-surface mt-2 max-h-[calc(100svh-6rem)] overflow-y-auto rounded-xl p-4 lg:hidden">
             <Suspense fallback={null}>
               <MobileNavLinks pathname={pathname} onNavigate={() => setOpen(false)} />
             </Suspense>

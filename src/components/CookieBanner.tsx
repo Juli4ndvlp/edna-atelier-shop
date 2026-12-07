@@ -118,7 +118,7 @@ export function CookieBanner() {
             />
           </label>
           <label className="flex min-h-11 cursor-pointer items-center justify-between gap-2">
-            <span className="text-ink/85">Personalización y remates</span>
+            <span className="text-ink/85">Personalización y ofertas</span>
             <input
               type="checkbox"
               checked={marketing}

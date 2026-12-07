@@ -5,9 +5,9 @@ import { headers } from "next/headers";
 import { JsonLd } from "@/components/JsonLd";
 import { ProductCard } from "@/components/ProductCard";
 import { getCategories, getFeaturedProducts, getNewProducts } from "@/lib/catalog";
-import { formatPrice } from "@/lib/format";
 import { LOOKBOOK_VIDEOS } from "@/lib/media";
 import { AutoPlayVideo } from "@/components/AutoPlayVideo";
+import { HeroSlideshow, type HeroSlide } from "@/components/HeroSlideshow";
 import {
   absoluteUrl,
   CONTACT_EMAIL,
@@ -21,26 +21,72 @@ import { buildSafeWhatsAppUrl, formatWholesaleWhatsAppMessage } from "@/lib/what
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: `${SITE_NAME} · Pijamas, Buzos y Remates en Bogotá (San Victorino)`,
+  title: `${SITE_NAME} · Pijamas, Buzos y Ofertas Imperdibles en Fontibón`,
   description: SITE_DESCRIPTION,
   alternates: { canonical: "/" },
   openGraph: {
     url: "/",
-    title: `${SITE_NAME} · Pijamas, Buzos y Remates en Bogotá`,
+    title: `${SITE_NAME} · Ofertas Imperdibles de Pijamas y Buzos en Fontibón, Bogotá`,
     description: SITE_DESCRIPTION,
-    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: `${SITE_NAME} - Pijamas, buzos y remates en Bogotá` }],
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: `${SITE_NAME} - Pijamas, buzos y ofertas imperdibles en Fontibón, Bogotá` }],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${SITE_NAME} · Pijamas, Buzos y Remates en Bogotá`,
+    title: `${SITE_NAME} · Ofertas Imperdibles de Pijamas y Buzos en Fontibón, Bogotá`,
     description: SITE_DESCRIPTION,
     images: ["/twitter-image"],
   },
 };
 
-const HERO = "/collections/buzo-hoodie-verde-modelo.webp";
+const HERO = "/collections/pijama-botanica-azul-modelo.webp";
+
+const HERO_SLIDES: HeroSlide[] = [
+  {
+    src: HERO,
+    alt: "Modelo con pijama de satín Botánica Azul de EDNA ATELIER",
+    label: "Pijama Satín Botánica Azul",
+    detail: "Pijamas en satín",
+    href: "/tienda?categoria=pijamas",
+  },
+  {
+    src: "/collections/pijama-botanica-coral-modelo.webp",
+    alt: "Modelo con pijama de satín Botánica Coral de EDNA ATELIER",
+    label: "Pijama Satín Botánica Coral",
+    detail: "Pijamas en satín",
+    href: "/tienda?categoria=pijamas",
+  },
+  {
+    src: "/collections/buzo-hoodie-verde-modelo.webp",
+    alt: "Modelo con buzo perchado verde de EDNA ATELIER",
+    label: "Buzo Perchado Verde Bosque",
+    detail: "Buzos perchados",
+    href: "/tienda?categoria=buzos",
+  },
+  {
+    src: "/collections/pijama-satin-encaje-modelo.webp",
+    alt: "Modelo con pijama de satín y encaje de EDNA ATELIER",
+    label: "Pijama Satín y Encaje",
+    detail: "Pijamas en satín",
+    href: "/tienda?categoria=pijamas",
+  },
+  {
+    src: "/collections/sudadera-rosa-mujer-atelier.webp",
+    alt: "Modelo con sudadera clásica rosa de EDNA ATELIER",
+    label: "Sudadera Clásica Rosa",
+    detail: "Buzos y sudaderas",
+    href: "/tienda?categoria=buzos",
+  },
+  {
+    src: "/collections/chaqueta-negra-urbana-modelo.webp",
+    alt: "Modelo con chaqueta bomber urbana negra de EDNA ATELIER",
+    label: "Chaqueta Bomber Urbana",
+    detail: "Chaquetas",
+    href: "/tienda?categoria=chaquetas",
+  },
+];
+
 const BANNER = "/collections/trio-pijamas-atelier.webp";
-const BANNER_ALT = "Remates de pijamas y buzos en San Victorino, Bogotá";
+const BANNER_ALT = "Ofertas imperdibles de pijamas y buzos confeccionados en Fontibón, Bogotá";
 
 export default async function HomePage() {
   const [requestHeaders, categories, featured, news] = await Promise.all([
@@ -51,8 +97,6 @@ export default async function HomePage() {
   ]);
   const nonce = requestHeaders.get("x-nonce") ?? undefined;
   const wholesaleWhatsAppUrl = buildSafeWhatsAppUrl(formatWholesaleWhatsAppMessage());
-  const heroSpotlight =
-    featured.find((p) => p.slug === "hoodie-perchado-verde-bosque") ?? featured[0];
 
   const siteUrl = getSiteUrl();
   const orgJsonLd = {
@@ -72,13 +116,13 @@ export default async function HomePage() {
           "@type": "PostalAddress",
           addressLocality: "Bogotá",
           addressRegion: "Cundinamarca",
-          streetAddress: "Sector San Victorino, Centro de Bogotá",
+          streetAddress: "Fontibón, Bogotá",
           addressCountry: "CO",
         },
         geo: {
           "@type": "GeoCoordinates",
-          latitude: 4.6024,
-          longitude: -74.0793,
+          latitude: 4.6799,
+          longitude: -74.1248,
         },
         openingHoursSpecification: [
           {
@@ -88,7 +132,7 @@ export default async function HomePage() {
             closes: "18:00",
           },
         ],
-        areaServed: ["Bogotá", "San Victorino", "Cundinamarca", "Colombia"],
+        areaServed: ["Bogotá", "Fontibón", "Cundinamarca", "Colombia"],
       },
       {
         "@type": "WebSite",
@@ -119,25 +163,26 @@ export default async function HomePage() {
           className="pointer-events-none absolute -bottom-16 right-0 h-96 w-96 rounded-full bg-ink/10 blur-3xl"
         />
 
-        <div className="relative mx-auto grid max-w-7xl items-center gap-10 px-4 py-6 sm:px-6 md:grid-cols-2 md:py-14">
-          <div>
+        <div className="relative mx-auto grid max-w-7xl items-center gap-8 px-4 pb-10 pt-2 sm:px-6 md:grid-cols-2 md:gap-12 md:py-14 lg:gap-16">
+          <div className="order-2 md:order-1">
             <span className="glass-pill inline-flex items-center gap-2 rounded-md px-3.5 py-1.5 text-xs font-semibold uppercase tracking-[0.16em] text-olive">
-              Taller Bogotá · Sector San Victorino
+              Taller y confección en Fontibón · Bogotá
             </span>
-            <h1 className="font-display mt-4 text-4xl font-bold leading-[1.04] text-ink sm:text-5xl lg:text-6xl">
-              Pijamas y buzos en Bogotá · <em className="not-italic text-olive">EDNA ATELIER</em>.
+            <h1 className="font-display mt-5 text-[2.65rem] font-bold leading-[1.02] text-ink sm:text-6xl lg:text-7xl">
+              Directo del taller a tu descanso
             </h1>
-            <p className="mt-5 max-w-lg text-base leading-relaxed text-ink/85 sm:text-lg">
-              Confección bogotana en satín, algodón peinado y perchado térmico. Encuentra{" "}
-              <strong className="font-semibold text-ink">remates semanales</strong>, precios de taller
-              en San Victorino al detal o por mayor y pedido directo por WhatsApp.
+            <p className="mt-5 max-w-xl text-base leading-relaxed text-ink/85 sm:text-lg">
+              Pijamas en satín, buzos en perchado térmico y chaquetas hechos en Fontibón, Bogotá.{" "}
+              <strong className="font-semibold text-ink">Precios de taller, sin intermediarios</strong>,
+              ofertas imperdibles por curvas limitadas y pedido directo por WhatsApp al detal o por
+              mayor.
             </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/tienda" className="btn-primary">
-                Ver catálogo completo
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <Link href="/tienda?ofertas=1" className="btn-primary w-full justify-center sm:w-auto">
+                Ver ofertas imperdibles
               </Link>
-              <Link href="/tienda?ofertas=1" className="btn-outline">
-                Remates San Victorino
+              <Link href="/tienda" className="btn-outline w-full justify-center sm:w-auto">
+                Ver catálogo completo
               </Link>
             </div>
             <div className="mt-6 flex flex-wrap gap-2 text-xs font-medium text-ink/85">
@@ -147,33 +192,8 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div className="relative pb-6 md:pb-0">
-            <div className="glass-card glass-interactive relative aspect-[4/5] overflow-hidden rounded-xl p-2 md:ml-auto md:max-w-md">
-              <div className="relative h-full w-full overflow-hidden rounded-lg bg-surface-muted">
-                <Image
-                  src={HERO}
-                  alt="Buzo perchado y pijama confeccionados en el taller EDNA ATELIER en Bogotá"
-                  fill
-                  priority
-                  fetchPriority="high"
-                  sizes="(max-width: 768px) 92vw, 448px"
-                  className="object-cover"
-                />
-              </div>
-            </div>
-            {heroSpotlight && (
-              <Link
-                href={`/producto/${heroSpotlight.slug}`}
-                className="glass-float animate-float-slow absolute bottom-0 left-3 right-3 max-w-[calc(100%-1.5rem)] rounded-xl px-5 py-3 transition hover:border-ink focus-visible:outline-ink sm:right-auto md:-bottom-3 md:left-12"
-              >
-                <p className="text-xs font-semibold uppercase tracking-wider text-olive">
-                  Destacado del taller
-                </p>
-                <p className="font-semibold text-ink">
-                  {heroSpotlight.name} · {formatPrice(heroSpotlight.price)} →
-                </p>
-              </Link>
-            )}
+          <div className="relative order-1 md:order-2 md:ml-auto md:w-full md:max-w-md lg:max-w-lg">
+            <HeroSlideshow slides={HERO_SLIDES} />
           </div>
         </div>
       </section>
@@ -185,8 +205,8 @@ export default async function HomePage() {
         </h2>
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {[
-            ["🪡", "Taller propio Bogotá", "Confección directa sin intermediarios"],
-            ["🏷️", "Remates San Victorino", "Lotes y curvas con hasta 35% dcto"],
+            ["🪡", "Taller en Fontibón", "Confección propia en Bogotá, sin intermediarios"],
+            ["🏷️", "Ofertas imperdibles", "Curvas de taller con descuento, hasta agotar"],
             ["💬", "Pedido por WhatsApp", "Orden clara con talla, color y envío"],
             ["🚚", "Envíos a toda Colombia", "Contraentrega en Bogotá y despacho nacional"],
           ].map(([icon, title, text]) => (
@@ -228,12 +248,12 @@ export default async function HomePage() {
           )}
         </div>
 
-        <div className="mt-6 grid gap-4 sm:grid-cols-3">
+        <div className="mt-6 -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-3 sm:overflow-visible sm:px-0 sm:pb-0">
           {categories.map((c) => (
             <Link
               key={c.id}
               href={`/tienda?categoria=${c.slug}`}
-              className="group relative block aspect-[4/5] overflow-hidden rounded-xl bg-surface-muted shadow-md transition duration-300 hover:-translate-y-1 focus-visible:outline-olive focus-visible:ring-2 focus-visible:ring-ink"
+              className="group relative block aspect-[4/5] w-[72vw] max-w-[300px] shrink-0 snap-start overflow-hidden rounded-xl bg-surface-muted shadow-md transition duration-300 hover:-translate-y-1 focus-visible:outline-olive focus-visible:ring-2 focus-visible:ring-ink sm:w-auto sm:max-w-none"
             >
               {c.image && (
                 <Image
@@ -246,7 +266,7 @@ export default async function HomePage() {
               )}
               <div className="glass-dark absolute inset-x-3 bottom-3 rounded-lg p-4 text-white sm:p-5">
                 <h3 className="font-display text-2xl font-bold sm:text-3xl">{c.name}</h3>
-                <p className="mt-1 text-sm text-white/90">{c.description}</p>
+                <p className="mt-1 line-clamp-2 text-sm text-white/90">{c.description}</p>
                 <span className="mt-2.5 inline-block text-sm font-semibold text-brass-light underline underline-offset-4 group-hover:text-white">
                   Explorar →
                 </span>
@@ -263,7 +283,7 @@ export default async function HomePage() {
             <p className="text-xs font-semibold uppercase tracking-widest text-olive">
               Favoritos del taller
             </p>
-            <h2 className="font-display mt-1 text-3xl font-bold text-ink">
+            <h2 className="font-display mt-1 text-2xl font-bold text-ink sm:text-3xl">
               Pijamas y buzos más pedidos
             </h2>
           </div>
@@ -274,7 +294,7 @@ export default async function HomePage() {
             Ver todo
           </Link>
         </div>
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-4">
           {featured.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}
@@ -288,7 +308,7 @@ export default async function HomePage() {
             <p className="text-xs font-semibold uppercase tracking-widest text-olive">
               Prendas en movimiento · Bogotá
             </p>
-            <h2 className="font-display mt-1 text-3xl font-bold text-ink">
+            <h2 className="font-display mt-1 text-2xl font-bold text-ink sm:text-3xl">
               Lookbook en video EDNA ATELIER
             </h2>
           </div>
@@ -300,7 +320,7 @@ export default async function HomePage() {
           </Link>
         </div>
 
-        <div className="mt-6 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pb-0 lg:grid-cols-4">
+        <div className="mt-6 -mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto overscroll-x-contain px-4 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:mx-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 sm:pb-0 lg:grid-cols-4">
           {LOOKBOOK_VIDEOS.map((item) => (
             <article
               key={item.id}
@@ -334,7 +354,7 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* BANNER REMATES SAN VICTORINO */}
+      {/* BANNER OFERTAS IMPERDIBLES */}
       <section className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="relative overflow-hidden rounded-xl shadow-lg">
           <Image
@@ -345,21 +365,22 @@ export default async function HomePage() {
             loading="lazy"
             className="object-cover"
           />
-          <div className="relative z-10 flex min-h-80 items-center bg-ink/40 p-4 sm:min-h-96 sm:p-10">
-            <div className="glass-dark max-w-lg rounded-xl p-6 text-white sm:p-8">
+          <div className="relative z-10 flex min-h-[22rem] items-center bg-ink/40 p-4 sm:min-h-96 sm:p-10">
+            <div className="glass-dark max-w-lg rounded-xl p-5 text-white sm:p-8">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-brass-light">
-                Remates y Mayoristas · San Victorino
+                Ofertas imperdibles · Taller en Fontibón
               </p>
-              <h2 className="font-display mt-2 text-3xl font-bold sm:text-4xl">
-                Remates directos de taller hasta -33%
+              <h2 className="font-display mt-2 text-[1.7rem] font-bold leading-tight sm:text-4xl">
+                Hasta -33% directo del taller
               </h2>
               <p className="mt-3 text-sm leading-relaxed text-white/90">
-                Últimas curvas de pijamas en satín, buzos perchados y chaquetas térmicas. Pide por
-                unidad o arma tu surtido mayorista por WhatsApp.
+                Curvas limitadas de pijamas en satín, buzos perchados y chaquetas térmicas, a precios
+                de taller y sin intermediarios. Pide por unidad o arma tu surtido mayorista por
+                WhatsApp.
               </p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <Link href="/tienda?ofertas=1" className="btn-primary !border-white/40">
-                  Ver remates
+                  Ver ofertas imperdibles
                 </Link>
                 {wholesaleWhatsAppUrl ? (
                   <a
@@ -383,8 +404,8 @@ export default async function HomePage() {
 
       {/* NOVEDADES */}
       <section className="mx-auto max-w-7xl px-4 py-16 sm:px-6">
-        <h2 className="font-display text-3xl font-bold text-ink">Recién salidas del taller</h2>
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+        <h2 className="font-display text-2xl font-bold text-ink sm:text-3xl">Recién salidas del taller</h2>
+        <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 xl:grid-cols-4">
           {news.map((p) => (
             <ProductCard key={p.id} product={p} />
           ))}

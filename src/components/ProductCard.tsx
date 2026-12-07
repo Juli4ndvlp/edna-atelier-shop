@@ -24,7 +24,7 @@ export function ProductCard({
       <div className="relative aspect-[3/4] overflow-hidden rounded-lg bg-surface-muted">
         <Image
           src={primaryImage}
-          alt={`${product.name} - ${product.categoryName} EDNA ATELIER Bogotá`}
+          alt={`${product.name} - ${product.categoryName} EDNA ATELIER Fontibón, Bogotá`}
           fill
           priority={priority}
           fetchPriority={priority ? "high" : undefined}
@@ -37,7 +37,7 @@ export function ProductCard({
             alt="" aria-hidden="true"
             fill
             loading="lazy"
-            sizes="(max-width: 1024px) 31vw, 24vw"
+            sizes="(max-width: 640px) 46vw, (max-width: 1024px) 31vw, 24vw"
             className="hidden object-cover opacity-0 transition duration-500 group-hover:opacity-100 md:block"
           />
         )}
@@ -48,8 +48,8 @@ export function ProductCard({
             </span>
           )}
           {discount > 0 && (
-            <span className="rounded-md border border-white/30 bg-ink/95 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md">
-              Remate -{discount}%
+            <span className="rounded-md border border-white/30 bg-ink/95 px-2.5 py-1 text-[10px] font-semibold text-white backdrop-blur-md sm:text-[11px]">
+              Oferta -{discount}%
             </span>
           )}
         </div>
@@ -61,10 +61,10 @@ export function ProductCard({
       </div>
 
       <div className="mt-3 px-0.5">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-olive">
+        <p className="text-xs font-semibold uppercase tracking-wider text-olive">
           {product.categoryName}
         </p>
-        <h3 className="mt-0.5 font-medium leading-snug text-ink transition group-hover:text-olive">
+        <h3 className="mt-0.5 min-h-[3.75rem] text-[0.95rem] font-medium leading-snug text-ink transition group-hover:text-olive sm:min-h-[3rem] sm:text-base">
           {product.name}
         </h3>
         <div className="mt-1 flex flex-wrap items-baseline gap-2">

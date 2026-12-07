@@ -79,7 +79,7 @@ export default function CartPage() {
           <h1 className="font-display mt-4 text-3xl font-bold text-ink sm:text-4xl">
             Tu carrito está vacío
           </h1>
-          <p className="mt-2 text-ink/75">Explora las pijamas, buzos y remates de EDNA ATELIER.</p>
+          <p className="mt-2 text-ink/75">Explora las pijamas, buzos y ofertas imperdibles de EDNA ATELIER.</p>
           <Link href="/tienda" className="btn-primary mt-8">
             Ir al catálogo
           </Link>

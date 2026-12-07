@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: { params: Promise<Params> }):
   const primaryImage = getPrimaryImage(p);
   return {
     title: `${p.name} · Bogotá`,
-    description: `${p.description} Pide directo por WhatsApp en EDNA ATELIER (San Victorino, Bogotá).`,
+    description: `${p.description} Pide directo por WhatsApp en EDNA ATELIER (Fontibón, Bogotá).`,
     alternates: { canonical },
     openGraph: {
       title: `${p.name} · EDNA ATELIER`,
@@ -170,7 +170,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
                   {formatPrice(product.compareAtPrice)}
                 </span>
                 <span className="whitespace-nowrap rounded-md border border-ink bg-burgundy px-2.5 py-1 text-xs font-bold text-white">
-                  Remate -{discount}%
+                  Oferta -{discount}%
                 </span>
               </>
             )}
@@ -206,7 +206,7 @@ export default async function ProductPage({ params }: { params: Promise<Params> 
               🚚 Envío gratis desde $ 180.000
             </div>
             <div className="glass-card rounded-xl p-4 text-ink">
-              📍 Despacho Bogotá / San Victorino y nacional
+              📍 Despacho Fontibón / Bogotá y nacional
             </div>
           </div>
         </div>

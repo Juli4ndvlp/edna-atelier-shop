@@ -5,14 +5,14 @@ import { CONTACT_EMAIL, SITE_NAME } from "@/lib/site";
 export const metadata: Metadata = {
   title: "Términos y Condiciones",
   description:
-    "Condiciones de compra al detal, mayoristas, remates de San Victorino, envíos en Bogotá y cambios en EDNA ATELIER.",
+    "Condiciones de compra al detal, mayoristas, ofertas imperdibles, envíos desde Fontibón, Bogotá y cambios en EDNA ATELIER.",
   alternates: { canonical: "/terminos" },
   openGraph: {
     type: "website",
     url: "/terminos",
     title: "Términos y Condiciones · EDNA ATELIER",
     description:
-      "Condiciones de compra al detal, mayoristas, remates de San Victorino, envíos en Bogotá y cambios en EDNA ATELIER.",
+      "Condiciones de compra al detal, mayoristas, ofertas imperdibles, envíos desde Fontibón, Bogotá y cambios en EDNA ATELIER.",
   },
 };
 
@@ -33,12 +33,12 @@ export default function TermsPage() {
         </header>
 
         <section className="space-y-2 text-sm leading-relaxed text-ink/85">
-          <h2 className="text-lg font-semibold text-ink">1. Pedidos al detal, mayor y remates</h2>
+          <h2 className="text-lg font-semibold text-ink">1. Pedidos al detal, mayor y ofertas imperdibles</h2>
           <p>
             En <strong>{SITE_NAME}</strong> puedes realizar pedidos directamente desde cada prenda o
             desde tu carrito mediante WhatsApp. El sistema genera una orden clara con modelo, talla,
             color, cantidad y valor estimado en pesos colombianos (COP). Los precios mayoristas y
-            lotes de remate en San Victorino están sujetos a disponibilidad de curva en taller.
+            lotes de oferta del taller en Fontibón están sujetos a disponibilidad de curva.
           </p>
         </section>
 

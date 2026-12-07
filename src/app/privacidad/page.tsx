@@ -56,8 +56,8 @@ export default function PrivacyPage() {
               tu aplicación de WhatsApp.
             </li>
             <li>
-              <strong>Catálogos y remates:</strong> correo electrónico únicamente si autorizas la
-              suscripción a novedades y remates del taller.
+              <strong>Catálogos y ofertas:</strong> correo electrónico únicamente si autorizas la
+              suscripción a novedades y ofertas imperdibles del taller.
             </li>
             <li>
               <strong>Analítica opcional:</strong> si aceptas la categoría de analítica, usamos

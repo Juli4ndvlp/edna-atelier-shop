@@ -64,7 +64,7 @@ export const seedProducts: {
       "Satén sedoso de caída ligera y tacto fresco",
       "Solapa y puños en contraste azul noche",
       "Pantalón recto con elástico suave en cintura",
-      "Disponible al detal y por mayor en San Victorino",
+      "Disponible al detal y por mayor · Taller en Fontibón",
     ],
     price: 84900,
     compareAtPrice: 109900,
@@ -290,7 +290,7 @@ export const seedProducts: {
     details: [
       "Algodón perchado suave de alto gramaje",
       "Bolsillos laterales funcionales",
-      "Disponible al detal y curvas mayoristas en San Victorino",
+      "Disponible al detal y curvas mayoristas · Taller en Fontibón",
     ],
     price: 99900,
     compareAtPrice: 129900,

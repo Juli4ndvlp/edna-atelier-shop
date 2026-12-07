@@ -143,9 +143,9 @@ export function formatCartWhatsAppMessage(input: {
 }
 
 export function formatSupportWhatsAppMessage(): string {
-  return "Hola *EDNA ATELIER*, quiero consultar por pijamas, buzos o precios al por mayor / remates en Bogotá.";
+  return "Hola *EDNA ATELIER*, quiero consultar por pijamas, buzos o precios al por mayor / ofertas en Bogotá.";
 }
 
 export function formatWholesaleWhatsAppMessage(): string {
-  return "Hola *EDNA ATELIER*, me interesa información de precios al por mayor y remates de taller en San Victorino / Bogotá.";
+  return "Hola *EDNA ATELIER*, me interesa información de precios al por mayor y ofertas imperdibles de taller en Fontibón, Bogotá.";
 }

@@ -27,21 +27,21 @@ export async function generateMetadata({
     ? `Buscar "${q}"`
     : sale
       ? categoryItem
-        ? `Remates de ${categoryItem.name} en San Victorino`
-        : "Remates de Pijamas y Buzos en San Victorino"
+        ? `Ofertas imperdibles de ${categoryItem.name} en Fontibón`
+        : "Ofertas imperdibles de Pijamas y Buzos en Fontibón"
       : categoryExists
         ? `${categoryName} en Bogotá al Detal y Mayor`
         : "Catálogo de Pijamas, Buzos y Chaquetas en Bogotá";
 
   const description = sale
     ? categoryItem
-      ? `Remates de ${categoryName.toLowerCase()} de EDNA ATELIER en San Victorino, Bogotá. Compra por unidad o al por mayor.`
-      : "Remates directos de taller EDNA ATELIER en San Victorino, Bogotá. Pijamas y buzos con descuento por unidad o al por mayor."
+      ? `Ofertas imperdibles de ${categoryName.toLowerCase()} de EDNA ATELIER en Fontibón, Bogotá. Compra por unidad o al por mayor.`
+      : "Ofertas imperdibles directas de taller EDNA ATELIER en Fontibón, Bogotá. Pijamas y buzos con descuento por unidad o al por mayor."
     : categoryExists
       ? category === "buzos"
-        ? "Compra buzos y hoodies confeccionados en Bogotá (San Victorino) al detal y por mayor en EDNA ATELIER. Envíos por WhatsApp a toda Colombia."
-        : `Compra ${categoryName.toLowerCase()} confeccionadas en Bogotá (San Victorino) al detal y por mayor en EDNA ATELIER. Envíos por WhatsApp a toda Colombia.`
-      : "Catálogo completo de pijamas, buzos perchados, hoodies y chaquetas de EDNA ATELIER en Bogotá y San Victorino.";
+        ? "Compra buzos y hoodies confeccionados en Fontibón, Bogotá al detal y por mayor en EDNA ATELIER. Envíos por WhatsApp a toda Colombia."
+        : `Compra ${categoryName.toLowerCase()} confeccionadas en Fontibón, Bogotá al detal y por mayor en EDNA ATELIER. Envíos por WhatsApp a toda Colombia.`
+      : "Catálogo completo de pijamas, buzos perchados, hoodies y chaquetas de EDNA ATELIER en Fontibón, Bogotá.";
 
   const canonical = categoryItem
     ? `/tienda?categoria=${encodeURIComponent(categoryItem.slug)}`
@@ -113,7 +113,7 @@ export default async function ShopPage({
   const title = filters.q
     ? `Resultados para "${filters.q}"`
     : filters.sale
-      ? "Remates San Victorino"
+      ? "Ofertas imperdibles del taller"
       : (activeCat?.name ?? "Catálogo EDNA ATELIER");
 
   const siteUrl = getSiteUrl();
@@ -188,7 +188,7 @@ export default async function ShopPage({
             className={chip(filters.sale)}
             aria-current={filters.sale ? "true" : undefined}
           >
-            Remates
+            Ofertas imperdibles
           </Link>
         </div>
 

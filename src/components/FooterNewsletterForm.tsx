@@ -48,8 +48,8 @@ export function FooterNewsletterForm() {
             autoComplete="email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
-            placeholder="Tu correo para remates y catálogos"
-            aria-label="Correo para recibir ofertas y remates"
+            placeholder="Tu correo para ofertas y catálogos"
+            aria-label="Correo para recibir ofertas imperdibles y catálogos"
             className="input !border-white/30 !bg-white/12 !text-white placeholder:text-white/75 focus:!border-brass focus:!bg-white/15"
           />
           <button
@@ -73,7 +73,7 @@ export function FooterNewsletterForm() {
               className="h-5 w-5 shrink-0 cursor-pointer accent-brass"
             />
             <span className="leading-relaxed">
-              Acepto la Política de Privacidad para recibir novedades y precios de remate.
+              Acepto la Política de Privacidad para recibir novedades y precios de oferta.
             </span>
           </label>
           <Link

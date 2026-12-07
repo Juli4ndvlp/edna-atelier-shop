@@ -11,7 +11,7 @@ export default function NotFound() {
           Esta prenda no está disponible
         </h1>
         <p className="mt-3 text-base leading-relaxed text-ink/80">
-          Es posible que este lote o remate se haya agotado en nuestro taller de Bogotá. Revisa
+          Es posible que esta prenda se haya agotado en nuestro taller de Fontibón, Bogotá. Revisa
           nuestras líneas vigentes de pijamas, buzos y chaquetas.
         </p>
 
@@ -35,7 +35,7 @@ export default function NotFound() {
             Chaquetas
           </Link>
           <Link href="/tienda?ofertas=1" className="glass-pill inline-flex min-h-11 items-center rounded-md px-4 py-2 font-medium text-olive">
-            Remates San Victorino
+            Ofertas imperdibles
           </Link>
         </div>
       </div>

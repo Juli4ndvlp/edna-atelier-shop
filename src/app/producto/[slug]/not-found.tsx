@@ -18,7 +18,7 @@ export default function NotFound() {
             Volver a la tienda
           </Link>
           <Link href="/tienda?ofertas=1" className="btn-outline">
-            Ver remates
+            Ver ofertas imperdibles
           </Link>
         </div>
       </div>

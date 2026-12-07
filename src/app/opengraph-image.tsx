@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "EDNA ATELIER · Pijamas, Buzos y Remates en Bogotá (San Victorino)";
+export const alt = "EDNA ATELIER · Pijamas, Buzos y Ofertas Imperdibles en Fontibón, Bogotá";
 
 export default function OpenGraphImage() {
   return new ImageResponse(
@@ -40,7 +40,7 @@ export default function OpenGraphImage() {
               border: "1px solid rgba(255,255,255,0.35)",
             }}
           >
-            Taller Bogotá · San Victorino
+            Taller y confección en Fontibón
           </div>
         </div>
 
@@ -53,7 +53,7 @@ export default function OpenGraphImage() {
               letterSpacing: "-0.02em",
             }}
           >
-            Pijamas, buzos perchados y remates directos de taller.
+            Pijamas, buzos perchados y ofertas imperdibles directas de taller.
           </div>
           <div style={{ fontSize: 28, fontFamily: "sans-serif", color: "#c6a874" }}>
             Ventas al detal y por mayor en Bogotá · Pedidos rápidos por WhatsApp

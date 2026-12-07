@@ -14,8 +14,8 @@ export function Footer() {
             EDNA <span className="text-brass">ATELIER</span>
           </p>
           <p className="mt-3 max-w-md text-sm leading-relaxed text-white/85">
-            Taller de confección en Bogotá (sector San Victorino). Pijamas, buzos perchados y
-            chaquetas al detal y por mayor, con remates semanales y atención directa por WhatsApp.
+            Taller y confección en Fontibón, Bogotá. Pijamas, buzos perchados y
+            chaquetas al detal y por mayor, con ofertas imperdibles y atención directa por WhatsApp.
           </p>
           <FooterNewsletterForm />
         </div>
@@ -42,7 +42,7 @@ export function Footer() {
             </li>
             <li>
               <Link href="/tienda?ofertas=1" className="inline-flex min-h-11 items-center hover:text-brass">
-                Remates San Victorino
+                Ofertas imperdibles
               </Link>
             </li>
           </ul>
@@ -92,8 +92,8 @@ export function Footer() {
       </div>
 
       <div className="border-t border-white/15 px-4 pb-24 pt-5 text-center text-xs text-white/80 lg:pb-10">
-        © {new Date().getFullYear()} EDNA ATELIER · Taller de confección en Bogotá, Colombia · Sector
-        San Victorino · Envíos a todo el país.
+        © {new Date().getFullYear()} EDNA ATELIER · Taller y confección en Fontibón, Bogotá · Envíos a
+        todo el país.
       </div>
     </footer>
   );

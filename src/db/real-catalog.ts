@@ -283,7 +283,7 @@ export const realProducts: RealProduct[] = [
     details: [
       "Algodón perchado suave de alto gramaje",
       "Bolsillos laterales funcionales",
-      "Disponible al detal y por mayor en San Victorino",
+      "Disponible al detal y por mayor · Taller en Fontibón",
     ],
     price: 99900,
     compareAtPrice: 129900,

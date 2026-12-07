@@ -42,7 +42,7 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: `${SITE_NAME} · Pijamas, Buzos y Remates en Bogotá (San Victorino)`,
+    default: `${SITE_NAME} · Pijamas, Buzos y Ofertas Imperdibles en Fontibón`,
     template: `%s · ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
@@ -51,12 +51,12 @@ export const metadata: Metadata = {
   keywords: [
     "EDNA ATELIER",
     "pijamas Bogotá",
-    "buzos San Victorino",
-    "remates San Victorino",
+    "buzos Fontibón",
+    "ofertas imperdibles Bogotá",
     "pijamas al por mayor Bogotá",
     "chaquetas Bogotá",
     "buzos perchados Bogotá",
-    "taller de confección San Victorino",
+    "taller de confección Fontibón",
     "pijamas en satín Colombia",
     "ropa cómoda Bogotá",
   ],
