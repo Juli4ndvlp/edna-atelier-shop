@@ -18,11 +18,22 @@ function check(name, pass, message) {
 }
 
 const dbUrl = process.env.DATABASE_URL?.trim() ?? "";
-check(
-  "DATABASE_URL",
-  dbUrl.startsWith("postgres") && dbUrl.includes("sslmode=require"),
-  dbUrl ? "Debe usar PostgreSQL con ?sslmode=require" : "Falta DATABASE_URL",
-);
+let dbOk = false;
+let dbMessage = "Falta DATABASE_URL";
+if (dbUrl) {
+  try {
+    const parsedDb = new URL(dbUrl);
+    const sslMode = parsedDb.searchParams.get("sslmode")?.toLowerCase();
+    const validScheme = parsedDb.protocol === "postgres:" || parsedDb.protocol === "postgresql:";
+    const validSsl = sslMode === "require" || sslMode === "verify-full";
+    if (!validScheme) dbMessage = "DATABASE_URL debe usar el esquema postgres:// o postgresql://";
+    else if (!validSsl) dbMessage = "DATABASE_URL debe incluir ?sslmode=require o verify-full";
+    else dbOk = true;
+  } catch {
+    dbMessage = "DATABASE_URL no es una URL válida";
+  }
+}
+check("DATABASE_URL", dbOk, dbMessage);
 
 const adminPw = process.env.ADMIN_PASSWORD?.trim() ?? "";
 check(
@@ -55,22 +66,35 @@ check(
 let siteOk = false;
 try {
   const parsed = new URL(process.env.NEXT_PUBLIC_SITE_URL?.trim() ?? "");
-  siteOk = parsed.protocol === "https:" && Boolean(parsed.host) && !parsed.username && !parsed.password;
+  const isLocal = parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1" || parsed.hostname === "[::1]";
+  siteOk = parsed.protocol === "https:" && Boolean(parsed.host) && !isLocal && !parsed.username && !parsed.password;
 } catch {
   siteOk = false;
 }
-check("NEXT_PUBLIC_SITE_URL", siteOk, "Debe ser una URL https:// canónica válida");
+check("NEXT_PUBLIC_SITE_URL", siteOk, "Debe ser una URL https:// pública y canónica válida");
 
-const rawWaDigits = (process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.trim() ?? "").replace(/\D/g, "");
+const rawWa = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER?.trim() ?? "";
+const rawWaDigits = rawWa.replace(/\D/g, "");
+const waFormatOk = /^\+?[\d\s().-]+$/.test(rawWa);
 // La app antepone 57 a un celular colombiano de 10 dígitos; el validador debe hacer lo mismo.
 const waDigits = /^3\d{9}$/.test(rawWaDigits) ? `57${rawWaDigits}` : rawWaDigits;
 check(
   "NEXT_PUBLIC_WHATSAPP_NUMBER",
-  waDigits.length >= 11 &&
+  waFormatOk &&
+    waDigits.length >= 10 &&
     waDigits.length <= 15 &&
     waDigits !== "573000000000",
-  "Debe incluir prefijo de país (p. ej. 573XXXXXXXXX o 3XXXXXXXXX, 11-15 dígitos, nunca 573000000000)",
+  "Debe ser un número válido (10-15 dígitos, con prefijo o celular colombiano, nunca 573000000000)",
 );
+
+const gaId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID?.trim() ?? "";
+if (gaId) {
+  check(
+    "NEXT_PUBLIC_GA_MEASUREMENT_ID",
+    /^G-[A-Z0-9]+$/.test(gaId),
+    "Si se define, debe tener formato G-XXXXXXXXXX",
+  );
+}
 
 let failed = 0;
 for (const entry of checks) {

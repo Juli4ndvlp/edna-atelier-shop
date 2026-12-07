@@ -31,9 +31,20 @@ export default async function expireOrders() {
   try {
     const response = await fetch(endpoint, {
       headers: { authorization: `Bearer ${secret}` },
+      redirect: "manual",
+      signal: AbortSignal.timeout(15_000),
     });
-    console.log(`expire-orders ${response.status}: ${await response.text()}`);
-    return new Response(null, { status: response.ok ? 204 : 500 });
+    const raw = await response.text();
+    console.log(`expire-orders ${response.status}: ${raw}`);
+    if (!response.ok) {
+      return new Response("error", { status: 500 });
+    }
+    try {
+      const parsed = JSON.parse(raw);
+      return new Response(null, { status: parsed?.ok === true ? 204 : 500 });
+    } catch {
+      return new Response("respuesta invalida", { status: 500 });
+    }
   } catch (error) {
     console.error("expire-orders: fallo la llamada al endpoint", error);
     return new Response("error", { status: 500 });

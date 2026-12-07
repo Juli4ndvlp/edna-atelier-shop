@@ -838,6 +838,27 @@ export async function saveProductAction(
           .where(eq(productVariants.productId, productId))
           .for("update");
 
+        const removedSizes = existing.sizes.filter((s) => !normalizedSizes.includes(s));
+        if (removedSizes.length > 0) {
+          const openWithRemovedSize = await tx
+            .select({ size: orderItems.size })
+            .from(orderItems)
+            .innerJoin(orders, eq(orderItems.orderId, orders.id))
+            .where(
+              and(
+                eq(orderItems.productId, productId),
+                inArray(orderItems.size, removedSizes),
+                inArray(orders.status, ["pendiente", "whatsapp"]),
+              ),
+            )
+            .limit(1);
+          if (openWithRemovedSize.length > 0) {
+            throw new DomainActionError(
+              `No puedes quitar la talla ${openWithRemovedSize[0].size} porque tiene pedidos abiertos en curso.`,
+            );
+          }
+        }
+
         await tx
           .update(products)
           .set({

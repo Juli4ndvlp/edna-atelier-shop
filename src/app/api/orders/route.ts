@@ -26,7 +26,7 @@ const orderSchema = z.object({
   city: z.string().trim().min(2, "Indica tu ciudad").max(100),
   postalCode: z.string().trim().min(2, "Indica tu barrio o localidad").max(80),
   notes: z.string().trim().max(500).optional().default(""),
-  paymentMethod: z.enum(["whatsapp", "tarjeta", "transferencia", "contrareembolso"]),
+  paymentMethod: z.enum(["whatsapp", "transferencia", "contrareembolso"]),
   items: z
     .array(
       z.object({

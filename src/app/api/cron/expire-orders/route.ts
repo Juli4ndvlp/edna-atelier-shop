@@ -2,7 +2,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { revalidateTag } from "next/cache";
 import { and, asc, eq, inArray, lte, sql } from "drizzle-orm";
 import { db } from "@/db";
-import { orderItems, orders, products, productVariants } from "@/db/schema";
+import { adminAudit, orderItems, orders, products, productVariants, rateLimitBuckets } from "@/db/schema";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
@@ -118,6 +118,26 @@ export async function GET(request: Request) {
 
     if (result.expired > 0) {
       revalidateTag("catalog", { expire: 0 });
+      try {
+        await db.insert(adminAudit).values({
+          actor: "cron",
+          action: "cron_expire_stale_orders",
+          entityType: "order",
+          entityId: 0,
+          before: { expiredCandidates: result.expired },
+          after: { expired: result.expired, releasedUnits: result.releasedUnits },
+        });
+      } catch (auditErr) {
+        console.error("cron audit write failed", auditErr);
+      }
+    }
+
+    try {
+      await db
+        .delete(rateLimitBuckets)
+        .where(lte(rateLimitBuckets.resetAt, sql`now() - interval '24 hours'`));
+    } catch (cleanupErr) {
+      console.error("cron rate limit cleanup failed", cleanupErr);
     }
 
     return Response.json({ ok: true, ...result });

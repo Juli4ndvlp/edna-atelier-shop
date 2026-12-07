@@ -93,8 +93,8 @@ export const ORDER_STATUSES = [
 export type OrderStatus = (typeof ORDER_STATUSES)[number];
 
 export const ORDER_TRANSITIONS: Record<OrderStatus, readonly OrderStatus[]> = {
-  pendiente: ["whatsapp", "pagado", "cancelado"],
-  whatsapp: ["pendiente", "pagado", "cancelado"],
+  pendiente: ["whatsapp", "pagado", "enviado", "cancelado"],
+  whatsapp: ["pendiente", "pagado", "enviado", "cancelado"],
   // Un pedido pagado no se cancela sin registrar reembolso; solo se devuelve.
   pagado: ["enviado", "devuelto"],
   enviado: ["entregado", "devuelto"],

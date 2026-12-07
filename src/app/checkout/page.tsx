@@ -18,7 +18,6 @@ const PAYMENTS = [
   },
   { id: "contrareembolso", label: "Pago contraentrega (Bogotá)", hint: "Paga al recibir en tu domicilio" },
   { id: "transferencia", label: "Nequi / Daviplata / Transferencia", hint: "Te compartimos datos por WhatsApp o correo" },
-  { id: "tarjeta", label: "Tarjeta (simulado)", hint: "Solo demostración sin cobro real" },
 ] as const;
 
 type ServerQuote = {
@@ -140,6 +139,7 @@ export default function CheckoutPage() {
     e.preventDefault();
     if (!acceptedTerms) {
       setError("Debes aceptar la Política de Privacidad y los Términos y Condiciones.");
+      document.getElementById("checkout-terms-consent")?.focus();
       return;
     }
     const fd = new FormData(e.currentTarget);
@@ -312,7 +312,7 @@ export default function CheckoutPage() {
               ))}
             </div>
             {payment === "whatsapp" && whatsappUnavailable && (
-              <p className="mt-3 rounded-lg border border-ink/25 bg-burgundy/30 p-3 text-xs font-medium text-ink">
+              <p className="mt-3 rounded-lg border border-olive/45 bg-white/90 p-3 text-xs font-medium text-ink">
                 La línea automática de WhatsApp está en mantenimiento. Puedes confirmar tu pedido igual
                 o elegir otro método y te contactaremos por correo o teléfono.
               </p>
@@ -320,13 +320,23 @@ export default function CheckoutPage() {
           </fieldset>
         </div>
 
-        <aside className="glass-surface h-fit rounded-xl p-6">
-          <h2 className="text-lg font-semibold text-ink">Tu pedido</h2>
+        <aside className="glass-surface h-fit rounded-xl p-6 lg:sticky lg:top-28">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-lg font-semibold text-ink">Tu pedido</h2>
+            <Link
+              href="/carrito"
+              className="inline-flex min-h-11 items-center text-xs font-semibold text-olive underline underline-offset-4 hover:text-ink"
+            >
+              ← Volver al carrito
+            </Link>
+          </div>
           <ul className="mt-4 space-y-3">
             {items.map((i) => (
               <li key={`${i.productId}-${i.size}-${i.color}`} className="flex gap-3 text-sm">
                 <div className="relative h-16 w-12 shrink-0 overflow-hidden rounded-lg bg-surface-muted">
-                  <Image src={i.image} alt="" fill sizes="48px" className="object-cover" />
+                  {i.image && (
+                    <Image src={i.image} alt="" fill sizes="48px" className="object-cover" />
+                  )}
                 </div>
                 <div className="flex-1">
                   <p className="font-medium text-ink">{i.name}</p>
@@ -345,6 +355,12 @@ export default function CheckoutPage() {
           </ul>
 
           <dl className="mt-5 space-y-2 border-t border-ink/10 pt-4 text-sm text-ink">
+            {fallbackQuote.wholesaleSavings > 0 && (
+              <div className="flex justify-between text-olive">
+                <dt>Descuento mayorista (-15%)</dt>
+                <dd className="font-semibold">−{formatPrice(fallbackQuote.wholesaleSavings)}</dd>
+              </div>
+            )}
             <div className="flex justify-between">
               <dt className="text-ink/80">Subtotal</dt>
               <dd>{formatPrice(displayedSubtotal)}</dd>
@@ -368,7 +384,12 @@ export default function CheckoutPage() {
                 id="checkout-terms-consent"
                 type="checkbox"
                 checked={acceptedTerms}
-                onChange={(e) => setAcceptedTerms(e.target.checked)}
+                aria-invalid={Boolean(error && !acceptedTerms)}
+                aria-describedby={error ? "checkout-error-msg" : undefined}
+                onChange={(e) => {
+                  setAcceptedTerms(e.target.checked);
+                  if (e.target.checked && error) setError("");
+                }}
                 className="h-5 w-5 shrink-0 cursor-pointer accent-olive"
               />
               <span>He leído y acepto la Política de Privacidad y los Términos y Condiciones.</span>
@@ -390,7 +411,11 @@ export default function CheckoutPage() {
           </div>
 
           {error && (
-            <p role="alert" className="mt-4 rounded-lg border border-red-800/30 bg-red-50 p-3 text-sm font-medium text-red-900">
+            <p
+              id="checkout-error-msg"
+              role="alert"
+              className="mt-4 rounded-lg border border-burgundy-deep/40 bg-white/95 p-3 text-sm font-semibold text-burgundy-deep"
+            >
               {error}
             </p>
           )}
@@ -401,7 +426,7 @@ export default function CheckoutPage() {
           >
             {loading
               ? "Procesando…"
-              : payment === "whatsapp"
+              : payment === "whatsapp" && !whatsappUnavailable
                 ? `Enviar pedido por WhatsApp · ${formatPrice(displayedTotal)}`
                 : `Confirmar pedido · ${formatPrice(displayedTotal)}`}
           </button>
@@ -409,7 +434,9 @@ export default function CheckoutPage() {
           <p className="mt-3 text-center text-xs text-ink/75">
             {payment === "whatsapp"
               ? "Se abrirá WhatsApp con tu orden clara y lista para despachar."
-              : "No se realiza ningún cargo automático con tarjeta en esta web."}
+              : payment === "contrareembolso"
+                ? "Pagas en efectivo cuando recibas tu pedido en Bogotá."
+                : "Te compartimos los datos de pago por WhatsApp o correo. No hay cobro automático en esta web."}
           </p>
         </aside>
       </form>
