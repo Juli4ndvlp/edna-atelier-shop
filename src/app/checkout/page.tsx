@@ -21,7 +21,10 @@ const PAYMENTS = [
 ] as const;
 
 type ServerQuote = {
+  regularSubtotal: number;
   subtotal: number;
+  wholesaleApplied: boolean;
+  wholesaleSavings: number;
   shipping: number;
   total: number;
   items: { productId: number; price: number }[];
@@ -34,6 +37,13 @@ function parseServerQuote(value: unknown): ServerQuote | null {
     typeof v.subtotal !== "number" ||
     !Number.isInteger(v.subtotal) ||
     v.subtotal < 0 ||
+    typeof v.regularSubtotal !== "number" ||
+    !Number.isInteger(v.regularSubtotal) ||
+    v.regularSubtotal < v.subtotal ||
+    typeof v.wholesaleApplied !== "boolean" ||
+    typeof v.wholesaleSavings !== "number" ||
+    !Number.isInteger(v.wholesaleSavings) ||
+    v.wholesaleSavings < 0 ||
     typeof v.shipping !== "number" ||
     !Number.isInteger(v.shipping) ||
     v.shipping < 0 ||
@@ -60,7 +70,15 @@ function parseServerQuote(value: unknown): ServerQuote | null {
     }
     parsedItems.push({ productId: row.productId, price: row.price });
   }
-  return { subtotal: v.subtotal, shipping: v.shipping, total: v.total, items: parsedItems };
+  return {
+    regularSubtotal: v.regularSubtotal,
+    subtotal: v.subtotal,
+    wholesaleApplied: v.wholesaleApplied,
+    wholesaleSavings: v.wholesaleSavings,
+    shipping: v.shipping,
+    total: v.total,
+    items: parsedItems,
+  };
 }
 
 export default function CheckoutPage() {
