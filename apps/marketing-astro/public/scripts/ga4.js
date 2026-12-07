@@ -65,7 +65,11 @@
     if (!active) {
       active = true;
       window.dataLayer = window.dataLayer ?? [];
-      window.gtag = window.gtag ?? ((...args) => window.dataLayer.push(args));
+      window.gtag =
+        window.gtag ??
+        function () {
+          window.dataLayer.push(arguments);
+        };
       window.gtag("js", new Date());
       window.gtag("config", measurementId, {
         send_page_view: false,

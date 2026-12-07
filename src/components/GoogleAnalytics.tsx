@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { usePathname } from "next/navigation";
 import { useAnalyticsConsent } from "@/lib/consent";
+import { createGtagShim } from "@/lib/analytics";
 
 const GOOGLE_SCRIPT_ID = "edna-ga4-script";
 
@@ -63,7 +64,7 @@ export function GoogleAnalytics({ measurementId, nonce }: Props) {
     }
 
     window.dataLayer ??= [];
-    window.gtag ??= (...args) => window.dataLayer?.push(args);
+    window.gtag ??= createGtagShim(() => window.dataLayer);
     window.__ednaAnalyticsEnabled = true;
     window.gtag("js", new Date());
     window.gtag("config", measurementId, {

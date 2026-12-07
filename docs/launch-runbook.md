@@ -54,9 +54,13 @@ En **Site configuration → Environment variables**, agregar o confirmar:
 | `TRUSTED_CLIENT_IP_HEADER` | `x-nf-client-connection-ip` |
 | `NEXT_PUBLIC_SITE_URL` | Dominio HTTPS canónico final (p. ej. `https://ednaatelier.com`) |
 | `NEXT_PUBLIC_WHATSAPP_NUMBER` | Número internacional real con prefijo `57` (p. ej. `573153840957`) |
+| `NEXT_PUBLIC_GA_MEASUREMENT_ID` | Flujo web GA4 `G-WY34VL7QBY` (EDNA ATELIER) |
 
-`NEXT_PUBLIC_GA_MEASUREMENT_ID` se agrega **solo** cuando exista la propiedad GA4
-real. Sin ese valor no se carga ni se mide nada.
+`NEXT_PUBLIC_GA_MEASUREMENT_ID` es el ID del flujo web de GA4. Sin ese valor no
+se carga ni se mide nada; con él, el tag solo se descarga después del opt-in de
+analítica y se retira al revocar. La integración usa el tag directo de GA4; no
+añadir también el snippet de Google Tag Manager (`GTM-...`) porque duplicaría
+las mediciones.
 
 El build ya está fijado en `netlify.toml` (`npm run build`, publish `.next`,
 Node 22). Hacer **Trigger deploy → Deploy site** desde el panel.
