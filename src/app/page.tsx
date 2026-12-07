@@ -192,7 +192,7 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <div className="relative order-1 md:order-2 md:ml-auto md:w-full md:max-w-md lg:max-w-lg">
+          <div className="relative order-1 md:order-2 md:ml-auto md:w-full md:max-w-[26rem] min-[1600px]:max-w-lg">
             <HeroSlideshow slides={HERO_SLIDES} />
           </div>
         </div>
