@@ -52,3 +52,28 @@ test("el shim lee el dataLayer actual tras una revocación", async () => {
   assert.equal(dataLayer.length, 1);
   assert.equal(dataLayer[0][1], "add_to_cart");
 });
+
+test("revocar consentimiento activa la bandera ga-disable además de vaciar el dataLayer", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const component = await readFile(resolve(root, "src/components/GoogleAnalytics.tsx"), "utf8");
+  const astro = await readFile(resolve(root, "apps/marketing-astro/public/scripts/ga4.js"), "utf8");
+
+  for (const [name, source] of [
+    ["GoogleAnalytics.tsx", component],
+    ["ga4.js", astro],
+  ]) {
+    // gtag.js sigue enviando hits si solo se quita el script; la bandera corta los envíos.
+    assert.match(source, /ga-disable-\$\{measurementId\}/, `${name} debe marcar ga-disable`);
+  }
+  assert.match(component, /setAnalyticsDisabled\(measurementId, true\)/);
+  assert.match(astro, /setDisabled\(true\)/);
+});
+
+test("al revocar se expiran las cookies _ga del host completo y de sus dominios padre", async () => {
+  const { readFile } = await import("node:fs/promises");
+  const component = await readFile(resolve(root, "src/components/GoogleAnalytics.tsx"), "utf8");
+
+  // gtag.js puede fijar Domain con el host completo del subdominio de Netlify.
+  assert.match(component, /window\.location\.hostname,/);
+  assert.match(component, /Domain=\$\{domain\}/);
+});

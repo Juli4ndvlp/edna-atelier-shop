@@ -23,6 +23,11 @@ function isExcludedPath(pathname: string): boolean {
   );
 }
 
+// gtag.js respeta esta bandera y deja de enviar hits aunque el script siga cargado.
+function setAnalyticsDisabled(measurementId: string, disabled: boolean) {
+  (window as unknown as Record<string, unknown>)[`ga-disable-${measurementId}`] = disabled;
+}
+
 function expireCookie(name: string, domain?: string) {
   const attributes = [`${name}=`, "Max-Age=0", "Path=/", "SameSite=Lax"];
   if (window.location.protocol === "https:") attributes.push("Secure");
@@ -38,10 +43,11 @@ function removeGoogleCookies() {
   if (cookieNames.length === 0) return;
 
   const labels = window.location.hostname.split(".").filter(Boolean);
-  const domains = labels
-    .slice(1)
-    .map((_, index) => labels.slice(index + 1).join("."))
-    .filter((domain) => domain.includes("."));
+  const domains = [
+    // gtag.js puede fijar Domain con el host completo (p. ej. un subdominio de netlify.app).
+    window.location.hostname,
+    ...labels.slice(1).map((_, index) => labels.slice(index + 1).join(".")),
+  ].filter((domain) => domain.includes("."));
 
   for (const name of cookieNames) {
     // GA4 puede crear cookies con y sin Domain explícito; hay que expirar ambas.
@@ -57,12 +63,14 @@ export function GoogleAnalytics({ measurementId, nonce }: Props) {
   useEffect(() => {
     if (!analyticsAllowed || isExcludedPath(pathname)) {
       window.__ednaAnalyticsEnabled = false;
+      setAnalyticsDisabled(measurementId, true);
       document.getElementById(GOOGLE_SCRIPT_ID)?.remove();
       window.dataLayer = [];
       removeGoogleCookies();
       return;
     }
 
+    setAnalyticsDisabled(measurementId, false);
     window.dataLayer ??= [];
     window.gtag ??= createGtagShim(() => window.dataLayer);
     window.__ednaAnalyticsEnabled = true;
@@ -96,6 +104,7 @@ export function GoogleAnalytics({ measurementId, nonce }: Props) {
     document.addEventListener("click", onWhatsAppClick, true);
     return () => {
       window.__ednaAnalyticsEnabled = false;
+      setAnalyticsDisabled(measurementId, true);
       document.removeEventListener("click", onWhatsAppClick, true);
       document.getElementById(GOOGLE_SCRIPT_ID)?.remove();
       window.dataLayer = [];

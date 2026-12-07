@@ -18,6 +18,13 @@
   }
 
   function clearGoogleCookies() {
+    const hostLabels = location.hostname.split(".").filter(Boolean);
+    const domains = [
+      // gtag.js puede fijar Domain con el host completo (p. ej. un subdominio de netlify.app).
+      location.hostname,
+      ...hostLabels.slice(1).map((_, index) => hostLabels.slice(index + 1).join(".")),
+    ].filter((domain) => domain.includes("."));
+
     document.cookie
       .split(";")
       .map((cookie) => cookie.trim().split("=")[0])
@@ -27,11 +34,23 @@
         if (location.protocol === "https:") {
           document.cookie = `${name}=; Max-Age=0; Path=/; SameSite=Lax; Secure`;
         }
+        domains.forEach((domain) => {
+          document.cookie = `${name}=; Max-Age=0; Path=/; SameSite=Lax; Domain=${domain}`;
+          if (location.protocol === "https:") {
+            document.cookie = `${name}=; Max-Age=0; Path=/; SameSite=Lax; Secure; Domain=${domain}`;
+          }
+        });
       });
+  }
+
+  // gtag.js respeta esta bandera y deja de enviar hits aunque el script siga cargado.
+  function setDisabled(disabled) {
+    window[`ga-disable-${measurementId}`] = disabled;
   }
 
   function disable() {
     active = false;
+    setDisabled(true);
     document.getElementById(scriptId)?.remove();
     window.dataLayer = [];
     clearGoogleCookies();
@@ -64,6 +83,7 @@
 
     if (!active) {
       active = true;
+      setDisabled(false);
       window.dataLayer = window.dataLayer ?? [];
       window.gtag =
         window.gtag ??
